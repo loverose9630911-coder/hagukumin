@@ -325,7 +325,7 @@
 
     var ansText = M.plain(q.choices[q.answer]);
     var praise = S.rng.pick(['せいかい！', 'すごい！ せいかい！', 'やったね！ せいかい！', 'ばっちり！']);
-    if (ok) speak([[praise, 'ja']]);
+    if (ok) speak([[praise, 'ja']].concat(q.okSay || []));
     else {
       var segs = [['ざんねん。こたえは、', 'ja'], [q.ansSay || ansText, q.ansLang || 'ja']];
       if (q.explainSay || q.explain) segs.push([q.explainSay || M.plain(q.explain), 'ja']);
