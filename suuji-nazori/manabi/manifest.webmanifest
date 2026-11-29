@@ -1,0 +1,16 @@
+{
+  "name": "まなびの もり",
+  "short_name": "まなびのもり",
+  "description": "小学1〜6年の さんすう・えいご・こくごを 4たくで まなぶ アプリ",
+  "lang": "ja",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8E7",
+  "theme_color": "#FFF8E7",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
