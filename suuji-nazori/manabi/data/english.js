@@ -46,7 +46,7 @@
       var others = r.shuffle(items.filter(function (x) { return x !== it; }));
       var ok = [[it.en, 'en']], chk = { t: 'phrase', en: it.en, mode: mode };
       if (mode === 'en2ja') return mk(r, { q: 'この えいごの いみは？', say: [['この えいごの いみは？', 'ja'], [it.en, 'en']], fig: M.fig.big(it.en, 'en'),
-        ans: it.ja, wrong: others.map(function (x) { return x.ja; }), explain: '「' + it.en + '」は 「' + it.ja + '」。', key: 'e' + it.en, okSay: ok, check: chk, wide: true });
+        ans: it.ja, wrong: it.wj ? r.shuffle(it.wj) : others.map(function (x) { return x.ja; }), explain: '「' + it.en + '」は 「' + it.ja + '」。', key: 'e' + it.en, okSay: ok, check: chk, wide: true });
       var wr = (it.w ? r.shuffle(it.w) : []).concat(others.map(function (x) { return x.en; })).map(en);
       return mk(r, { q: it.q || '「' + it.ja + '」を えいごで いうと？', ans: en(it.en), wrong: wr,
         explain: '「' + it.ja + '」は 「' + it.en + '」。', key: 'j' + it.en, ansSay: it.en, ansLang: 'en', okSay: ok, check: chk, wide: true });
@@ -141,21 +141,22 @@
   ]);
 
   /* ================= 3年 ================= */
+  // w: 英語の誤答、wj: 意味の誤答。場面によっては正解に なりうる あいさつ（Hello と Good morning など）は 入れない
   var GREET = [
-    { q: 'あさ、ともだちに あった ときの あいさつは？', ja: 'おはよう', en: 'Good morning.' },
-    { q: 'ねる まえの あいさつは？', ja: 'おやすみなさい', en: 'Good night.' },
-    { q: 'わかれる ときの あいさつは？', ja: 'さようなら', en: 'Goodbye.' },
-    { q: '「こんにちは」を えいごで いうと？', ja: 'こんにちは', en: 'Hello.' },
-    { q: '「ありがとう」を えいごで いうと？', ja: 'ありがとう', en: 'Thank you.' },
-    { q: 'はじめて あった ひとに いう ことばは？', ja: 'はじめまして', en: 'Nice to meet you.' },
-    { q: '「げんき？」と きく ときは？', ja: 'げんきですか？', en: 'How are you?' },
-    { q: '「げんきです」と こたえる ときは？', ja: 'げんきです', en: "I'm fine." },
-    { q: '「うれしいです」を えいごで いうと？', ja: 'うれしいです', en: "I'm happy." },
-    { q: '「かなしいです」を えいごで いうと？', ja: 'かなしいです', en: "I'm sad." },
-    { q: '「ねむいです」を えいごで いうと？', ja: 'ねむいです', en: "I'm sleepy." },
-    { q: '「おなかが すいています」を えいごで いうと？', ja: 'おなかが すいています', en: "I'm hungry." },
-    { q: '「つかれています」を えいごで いうと？', ja: 'つかれています', en: "I'm tired." },
-    { q: '「ごめんなさい」を えいごで いうと？', ja: 'ごめんなさい', en: "I'm sorry." }
+    { q: 'あさ、ともだちに あった ときの あいさつは？', ja: 'おはよう', en: 'Good morning.', w: ['Good night.', 'Goodbye.', 'Thank you.'], wj: ['おやすみなさい', 'さようなら', 'ありがとう'] },
+    { q: 'ねる まえの あいさつは？', ja: 'おやすみなさい', en: 'Good night.', w: ['Good morning.', 'Thank you.', 'How are you?'], wj: ['おはよう', 'ありがとう', 'げんきですか？'] },
+    { q: 'わかれる ときの あいさつは？', ja: 'さようなら', en: 'Goodbye.', w: ['Good morning.', 'Thank you.', 'Nice to meet you.'], wj: ['おはよう', 'ありがとう', 'はじめまして'] },
+    { q: '「こんにちは」を えいごで いうと？', ja: 'こんにちは', en: 'Hello.', w: ['Goodbye.', 'Thank you.', "I'm sorry."], wj: ['さようなら', 'ありがとう', 'ごめんなさい'] },
+    { q: '「ありがとう」を えいごで いうと？', ja: 'ありがとう', en: 'Thank you.', w: ['Hello.', "I'm sorry.", 'Goodbye.'], wj: ['こんにちは', 'ごめんなさい', 'さようなら'] },
+    { q: 'はじめて あった ひとに いう ことばは？', ja: 'はじめまして', en: 'Nice to meet you.', w: ['Thank you.', 'Goodbye.', "I'm sorry."], wj: ['ありがとう', 'さようなら', 'ごめんなさい'] },
+    { q: '「げんき？」と きく ときは？', ja: 'げんきですか？', en: 'How are you?', w: ["I'm fine.", 'Thank you.', 'Goodbye.'], wj: ['げんきです', 'ありがとう', 'さようなら'] },
+    { q: '「げんきです」と こたえる ときは？', ja: 'げんきです', en: "I'm fine.", w: ['How are you?', "I'm sad.", "I'm sleepy."], wj: ['げんきですか？', 'かなしいです', 'ねむいです'] },
+    { q: '「うれしいです」を えいごで いうと？', ja: 'うれしいです', en: "I'm happy.", w: ["I'm sad.", "I'm sleepy.", "I'm hungry."], wj: ['かなしいです', 'ねむいです', 'おなかが すいています'] },
+    { q: '「かなしいです」を えいごで いうと？', ja: 'かなしいです', en: "I'm sad.", w: ["I'm happy.", "I'm hungry.", "I'm fine."], wj: ['うれしいです', 'おなかが すいています', 'げんきです'] },
+    { q: '「ねむいです」を えいごで いうと？', ja: 'ねむいです', en: "I'm sleepy.", w: ["I'm hungry.", "I'm happy.", "I'm sad."], wj: ['おなかが すいています', 'うれしいです', 'かなしいです'] },
+    { q: '「おなかが すいています」を えいごで いうと？', ja: 'おなかが すいています', en: "I'm hungry.", w: ["I'm sleepy.", "I'm happy.", "I'm sad."], wj: ['ねむいです', 'うれしいです', 'かなしいです'] },
+    { q: '「つかれています」を えいごで いうと？', ja: 'つかれています', en: "I'm tired.", w: ["I'm hungry.", "I'm happy.", "I'm fine."], wj: ['おなかが すいています', 'うれしいです', 'げんきです'] },
+    { q: '「ごめんなさい」を えいごで いうと？', ja: 'ごめんなさい', en: "I'm sorry.", w: ['Thank you.', "I'm fine.", 'Hello.'], wj: ['ありがとう', 'げんきです', 'こんにちは'] }
   ];
   var SHAPES = [
     { en: 'circle', ja: 'まる', pic: '⭕' }, { en: 'triangle', ja: 'さんかく', pic: '🔺' }, { en: 'square', ja: 'しかく', pic: '🟦' },
@@ -184,7 +185,7 @@
   ];
   var WEATHER = [
     { en: 'sunny', ja: 'はれ', pic: '☀️' }, { en: 'rainy', ja: 'あめ', pic: '☔' }, { en: 'cloudy', ja: 'くもり', pic: '☁️' },
-    { en: 'snowy', ja: 'ゆき', pic: '⛄' }, { en: 'windy', ja: 'かぜが つよい', pic: '🌬️' }, { en: 'hot', ja: 'あつい', pic: '🥵' }, { en: 'cold', ja: 'さむい', pic: '🥶' }
+    { en: 'snowy', ja: 'ゆき', pic: '⛄' }, { en: 'windy', ja: 'かぜが つよい', pic: '🌬️' }
   ];
   var STATIONERY = [
     { en: 'pencil', ja: 'えんぴつ', pic: '✏️', a: 'a pencil' }, { en: 'pen', ja: 'ペン', pic: '🖊️', a: 'a pen' },
@@ -208,7 +209,7 @@
     var ans = timeEn(h, m);
     return mk(r, { q: 'What time is it?（なんじ？）', say: [['なんじ かな？', 'ja'], ['What time is it?', 'en']], fig: M.fig.clock(h, m),
       ans: en(ans), wrong: [timeEn(h1, m), timeEn(h, r.pick(ms)), timeEn(h0, m), timeEn(h1, r.pick(ms))].map(en),
-      explain: 'みじかい はりが ' + h + '、ながい はりが ' + (m / 5 || 12) + '。「' + ans + '」', key: h + ':' + m, ansSay: ans, ansLang: 'en', okSay: [[ans, 'en']], check: { t: 'time', h: h, m: m }, wide: true });
+      explain: (m === 0 ? 'みじかい はりが ' + h + '、ながい はりが 12。' : 'みじかい はりは ' + h + 'と ' + h1 + 'の あいだ、ながい はりが ' + (m / 5) + '。') + '「' + ans + '」', key: h + ':' + m, ansSay: ans, ansLang: 'en', okSay: [[ans, 'en']], check: { t: 'time', h: h, m: m }, wide: true });
   }
   M.addUnits('english', 4, [
     { id: 'youbi', title: 'ようび', icon: '📅', gen: vocab(DAYS, ['ja2en', 'en2ja']) },
@@ -255,9 +256,9 @@
     { en: 'hotel', ja: 'ホテル', pic: '🏨' }, { en: 'library', ja: '{図書館|としょかん}', pic: '📚' }
   ];
   var DIRECTIONS = [
-    { ja: 'まっすぐ {行|い}ってください。', en: 'Go straight.', pic: '⬆️', w: ['Turn right.', 'Turn left.', 'Stop.'] },
-    { ja: '{右|みぎ}に {曲|ま}がってください。', en: 'Turn right.', pic: '➡️', w: ['Turn left.', 'Go straight.', "It's on your right."] },
-    { ja: '{左|ひだり}に {曲|ま}がってください。', en: 'Turn left.', pic: '⬅️', w: ['Turn right.', 'Go straight.', "It's on your left."] },
+    { ja: 'まっすぐ {行|い}ってください。', en: 'Go straight.', pic: '⬆️', w: ['Turn right.', 'Turn left.', 'Stop.'], wp: ['Turn right.', 'Turn left.', 'Stop.'] },
+    { ja: '{右|みぎ}に {曲|ま}がってください。', en: 'Turn right.', pic: '➡️', w: ['Turn left.', 'Go straight.', "It's on your right."], wp: ['Turn left.', 'Go straight.', 'Stop.'] },
+    { ja: '{左|ひだり}に {曲|ま}がってください。', en: 'Turn left.', pic: '⬅️', w: ['Turn right.', 'Go straight.', "It's on your left."], wp: ['Turn right.', 'Go straight.', 'Stop.'] },
     { ja: '{右|みぎ}がわに あります。', en: "It's on your right.", w: ["It's on your left.", 'Turn right.', 'Go straight.'] },
     { ja: '{左|ひだり}がわに あります。', en: "It's on your left.", w: ["It's on your right.", 'Turn left.', 'Go straight.'] },
     { ja: '{駅|えき}は どこですか？', en: 'Where is the station?', w: ['What is the station?', 'Where is the hospital?', 'This is the station.'] },
@@ -265,7 +266,7 @@
   ];
   function dirPic(r) {
     var it = r.pick(DIRECTIONS.slice(0, 3));
-    return mk(r, { q: 'やじるしに あう えいごは？', fig: M.fig.big(it.pic, 'emoji'), ans: en(it.en), wrong: it.w.map(en),
+    return mk(r, { q: 'やじるしに あう えいごは？', fig: M.fig.big(it.pic, 'emoji'), ans: en(it.en), wrong: it.wp.map(en),
       explain: '「' + it.en + '」（' + it.ja + '）', key: 'a' + it.en, ansSay: it.en, ansLang: 'en', okSay: [[it.en, 'en']], check: { t: 'phrase', en: it.en } });
   }
   var MENU = [
@@ -288,7 +289,7 @@
   }
   M.addUnits('english', 5, [
     { id: 'tsuki', title: '{月|つき}・{誕生日|たんじょうび}', icon: '🎂', gen: mix([vocab(MONTH_ITEMS, ['ja2en', 'en2ja']), phrases(BIRTH, ['ja2en'])]) },
-    { id: 'kyouka', title: '{教科|きょうか}', icon: '📚', gen: vocab(SUBJECTS, ['pic2en', 'ja2en', 'en2ja']) },
+    { id: 'kyouka', title: '{教科|きょうか}', icon: '📚', gen: vocab(SUBJECTS, ['ja2en', 'en2ja']) },
     { id: 'dekiru', title: 'できること（can）', icon: '🏊', gen: mix([canPic, phrases(CAN_P, ['ja2en', 'ja2en', 'en2ja'])]) },
     { id: 'michi', title: '{道|みち}あんない', icon: '🗺️', gen: mix([dirPic, phrases(DIRECTIONS, ['ja2en', 'en2ja']), vocab(PLACES, ['pic2en', 'hear2pic'])]) },
     { id: 'chumon', title: 'ちゅうもん（I\'d like 〜）', icon: '🍔', gen: mix([orderPic, phrases(ORDER, ['ja2en', 'en2ja'])]) }
