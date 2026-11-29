@@ -46,6 +46,7 @@
 
   /* ---------- 4択 ---------- */
   // correct と wrongs から重複のない4択を作る。足りなければ例外（データの誤りを早く見つけるため）
+  // 誤答は wrongs の前のほうを優先して使う（よくある間違いを先に並べる）
   M.makeChoices = function (correct, wrongs, rng) {
     var seen = {}; var pool = [];
     var ck = M.choiceKey(correct);
@@ -58,7 +59,7 @@
       seen[k] = true; pool.push(w);
     }
     if (pool.length < 3) throw new Error('4択が作れません: ' + correct + ' / ' + wrongs.join(','));
-    var wr = rng.shuffle(pool).slice(0, 3);
+    var wr = pool.slice(0, 3);
     var all = rng.shuffle([correct].concat(wr));
     return { choices: all, answer: all.indexOf(correct) };
   };
@@ -92,9 +93,38 @@
   M.plain = function (text) {
     return String(text)
       .replace(/\{([^|{}]+)\|([^{}]+)\}/g, '$2')
+      .replace(/<span class="mixed">(\d+)<span class="frac"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span><\/span>/g, '$1と $3ぶんの$2')
       .replace(/<span class="frac"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g, '$2ぶんの$1')
       .replace(/<[^>]*>/g, ' ')
       .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  // 算数の読み上げ用：記号と単位を ことばに直す
+  var UNIT_SAY = [
+    ['cm³', 'りっぽうセンチメートル'], ['m³', 'りっぽうメートル'],
+    ['km²', 'へいほうキロメートル'], ['cm²', 'へいほうセンチメートル'], ['m²', 'へいほうメートル'],
+    ['km', 'キロメートル'], ['cm', 'センチメートル'], ['mm', 'ミリメートル'],
+    ['kg', 'キログラム'], ['mL', 'ミリリットル'], ['dL', 'デシリットル'],
+    ['ha', 'ヘクタール'], ['m', 'メートル'], ['g', 'グラム'], ['L', 'リットル'], ['a', 'アール'], ['t', 'トン']
+  ];
+  M.sayMath = function (s) {
+    s = String(s);
+    UNIT_SAY.forEach(function (u) {
+      s = s.replace(new RegExp('([0-9０-９）)□xyん ])' + u[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z²³])', 'g'), '$1' + u[1]);
+    });
+    return s
+      .replace(/(\d)\s*:\s*(\d)/g, '$1 たい $2')
+      .replace(/＋|\+/g, ' たす ')
+      .replace(/−|－|(\d) - (\d)/g, function (m, a, b) { return a ? a + ' ひく ' + b : ' ひく '; })
+      .replace(/×/g, ' かける ')
+      .replace(/÷/g, ' わる ')
+      .replace(/＝|=/g, ' は ')
+      .replace(/□/g, 'しかく')
+      .replace(/°/g, 'ど')
+      .replace(/%/g, 'パーセント')
+      .replace(/[？?]/g, '？')
       .replace(/\s+/g, ' ')
       .trim();
   };
