@@ -36,9 +36,12 @@
   function saveRec() { try { store('manabi.v1', JSON.stringify(rec)); } catch (e) { /* 保存できなくても続ける */ } }
   function unitKey(s, g, u) { return s + '-' + g + '-' + u.id; }
 
-  function nameDisp() { return store('suuji.name.disp') || '椿來'; }
-  function nameYomi() { return store('suuji.name.yomi') || 'つばき'; }
-  var soundOn = store('suuji.sound') !== '0';
+  // 名前と音：まなびのもりで変えた値（manabi.*）があれば それを使い、なければ すうじアプリの設定（suuji.*）を読むだけ。
+  // すうじアプリ・ひらがなたつじんの設定は 書きかえない。
+  function nameDisp() { return store('manabi.name.disp') || store('suuji.name.disp') || '椿來'; }
+  function nameYomi() { return store('manabi.name.yomi') || store('suuji.name.yomi') || 'つばき'; }
+  var soundPref = store('manabi.sound');
+  var soundOn = (soundPref !== null ? soundPref : store('suuji.sound')) !== '0';
 
   /* ---------- 効果音（WebAudio で合成） ---------- */
   var ac = null;
@@ -452,7 +455,7 @@
     h += '<label>なまえ（がめんに でる）<input id="in-name" maxlength="12" value="' + M.esc(nameDisp()) + '"></label>';
     h += '<label>よみ（こえで よぶ ときの よみかた）<input id="in-yomi" maxlength="16" value="' + M.esc(nameYomi()) + '"></label>';
     h += '<button class="btn primary" data-act="savename">なまえを ほぞん</button>';
-    h += '<p class="note">すうじの アプリと おなじ なまえを つかいます。</p>';
+    h += '<p class="note">はじめは すうじの アプリの なまえを つかいます。ここで かえると、この アプリだけ かわります。</p>';
     h += '<div class="row"><span>おと・こえ</span><button class="btn toggle" data-act="sound">' + (soundOn ? 'オン' : 'オフ') + '</button></div>';
     h += '<button class="btn" data-act="testvoice">こえを ためす</button>';
     h += '<p class="note">こえが でない ときは、たんまつの おとの おおきさと マナーモードを たしかめてください。</p>';
@@ -518,13 +521,13 @@
     } else if (act === 'savename') {
       var d = document.getElementById('in-name').value.trim();
       var y = document.getElementById('in-yomi').value.trim();
-      if (d) store('suuji.name.disp', d);
-      if (y) store('suuji.name.yomi', y);
+      if (d) store('manabi.name.disp', d);
+      if (y) store('manabi.name.yomi', y);
       b.textContent = 'ほぞんしたよ！';
       speak(nameYomi() + 'ちゃん、よろしくね！');
     } else if (act === 'sound') {
       soundOn = !soundOn;
-      store('suuji.sound', soundOn ? '1' : '0');
+      store('manabi.sound', soundOn ? '1' : '0');
       if (!soundOn) hush();
       b.textContent = soundOn ? 'オン' : 'オフ';
     } else if (act === 'testvoice') {

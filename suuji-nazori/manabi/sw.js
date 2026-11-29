@@ -1,7 +1,7 @@
 /* まなびのもり Service Worker（cache-first・一度ひらけば電波がなくても動く）
  * 中身を変えたら CACHE の番号を上げる（v1 → v2）。端末の中身が新しい版に入れ替わる。
  * キャラ画像は すうじアプリと共用（../assets/img/）。 */
-var CACHE = 'manabi-v2';
+var CACHE = 'manabi-v3';
 var ASSETS = [
   './',
   'index.html',

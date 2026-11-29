@@ -159,6 +159,24 @@ try {
     ok(errors.length === 0, 'エラーなし ' + errors.join(' / '));
     await ctx.close();
   }
+  console.log('8. 名前と音の設定：すうじアプリの設定を読むだけで、書きかえない');
+  {
+    const { page, errors, ctx } = await newPage(() => {
+      try { localStorage.setItem('suuji.name.disp', 'テスト'); localStorage.setItem('suuji.name.yomi', 'てすと'); localStorage.setItem('suuji.sound', '0'); } catch (e) {}
+    });
+    await page.evaluate(() => { const st = { s: 'settings' }; history.replaceState(st, ''); dispatchEvent(new PopStateEvent('popstate', { state: st })); });
+    ok(await page.inputValue('#in-name') === 'テスト', 'すうじアプリの名前を はじめに使う');
+    ok(await page.locator('[data-act=sound]').textContent() === 'オフ', 'すうじアプリの音の設定を はじめに使う');
+    await page.fill('#in-name', 'まなぶ'); await page.fill('#in-yomi', 'まなぶ');
+    await page.locator('[data-act=savename]').click();
+    await page.locator('[data-act=sound]').click();
+    const ls = await page.evaluate(() => ({ sd: localStorage.getItem('suuji.name.disp'), sy: localStorage.getItem('suuji.name.yomi'), ss: localStorage.getItem('suuji.sound'),
+      md: localStorage.getItem('manabi.name.disp'), ms: localStorage.getItem('manabi.sound') }));
+    ok(ls.sd === 'テスト' && ls.sy === 'てすと' && ls.ss === '0', 'すうじアプリの設定は かわらない');
+    ok(ls.md === 'まなぶ' && ls.ms === '1', 'まなびのもりの設定として 保存される');
+    ok(errors.length === 0, 'エラーなし ' + errors.join(' / '));
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   close();

@@ -50,7 +50,7 @@
   - 算数=ぞう、英語=うさぎ、国語=パンダ が案内役。正解時は他の仲間もランダムに登場
 - 声：Web Speech API（端末内蔵の音声）。日本語は ja、英単語・英文は en-US。音声ファイルは入れない
 - 効果音：WebAudio で合成（正解・不正解・タップ・結果ファンファーレ）
-- 名前と音のオン/オフは、すうじアプリと同じ localStorage キー（`suuji.name.disp` / `suuji.name.yomi` / `suuji.sound`）を共有。既定値も同じ（椿來／つばき）。⚙ から変更可
+- 名前と音のオン/オフは、すうじアプリの localStorage キー（`suuji.name.disp` / `suuji.name.yomi` / `suuji.sound`）を読むだけ。⚙ で変えた値は `manabi.name.*` / `manabi.sound` に保存し、すうじアプリ側は書きかえない。既定値は同じ（椿來／つばき）
 
 ## 表記
 - 問題文の漢字にはふりがな（ruby）を付ける。読み上げはふりがなの読みを使う（誤読を避ける）
