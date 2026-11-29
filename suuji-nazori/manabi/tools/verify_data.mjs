@@ -45,7 +45,8 @@ function check(q, maps) {
       const ok = T.map(t => { const m = t.match(/^It's (\w+) (o'clock|fifteen|thirty|forty-five)\.$/); return !!m && HOUR.indexOf(m[1]) === c.h && MIN[m[2]] === c.m; });
       return ok.filter(Boolean).length === 1 && ok[q.answer] ? null : '時刻の正解が1つでない';
     }
-    case 'kanji-read': case 'kanji-write': case 'kokugo': return M.__kokugoCheck ? M.__kokugoCheck(q) : null;
+    case 'kanji-read': case 'kanji-write': case 'kokugo': case 'roma': case 'okuri': case 'dict': case 'bushu': case 'keigo':
+      return M.__kokugoCheck(q);
     default: return '未対応の check: ' + JSON.stringify(c);
   }
 }
