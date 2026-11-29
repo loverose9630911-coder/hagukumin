@@ -271,3 +271,19 @@ ruby rt { font-size: 0.5em; font-weight: 600; color: var(--sub); }
 .bigtext.kanji.xl { font-size: 96px; line-height: 1.2; }
 .bigtext.sentence { font-size: 24px; text-align: left; line-height: 2; }
 .bigtext .target { color: #E4572E; text-decoration: none; }
+
+/* ---------- せまい画面（はみ出し対策） ---------- */
+.units > .unit, .grades > .grade, .subjects > .subject { min-width: 0; width: 100%; }
+.unit .ut { min-width: 0; overflow-wrap: anywhere; }
+.subject .nm { min-width: 0; }
+.settings input { width: 100%; min-width: 0; }
+.objs-wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; align-items: flex-start; }
+.objs-wrap .objs { font-size: 30px; }
+@media (max-width: 359px) {
+  .mtable { font-size: 16px; }
+  .mtable th, .mtable td { padding: 4px 5px; min-width: 1.4em; }
+  .unit { grid-template-columns: 36px 1fr auto; padding: 10px; gap: 6px; }
+  .unit .ui { font-size: 24px; }
+  .unit .ut { font-size: 16px; }
+  .stars { font-size: 16px; }
+}

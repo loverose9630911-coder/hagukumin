@@ -198,7 +198,7 @@
       if (k === 0) {
         var t = r.int(1, 9), o = r.int(0, 9), ans = t * 10 + o;
         return num(r, { q: '10が ' + t + 'こと 1が ' + o + 'こで いくつ？', ans: ans, min: 1, wrong: [o * 10 + t, t + o],
-          fig: M.fig.objects('🔟', t, 5) + (o ? M.fig.objects('🔹', o, 10) : ''),
+          fig: '<div class="objs-wrap">' + M.fig.objects('🔟', t, 5) + (o ? M.fig.objects('🔹', o, 5) : '') + '</div>',
           explain: '10が ' + t + 'こで ' + (t * 10) + '。' + (t * 10) + 'と ' + o + 'で ' + ans + '。', key: 'tn' + ans, expr: t + '*10+' + o });
       }
       if (k === 1) {
