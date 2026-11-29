@@ -46,9 +46,7 @@ self.addEventListener('activate', function (e) {
   );
 });
 
-// キャッシュに無いものは取りに行き、取れたら入れておく。
-// （すうじアプリの Service Worker が更新されると、同じサイトのキャッシュがまとめて消えることがあるため、
-//   次に電波があるときに自動で入れ直せるようにしている）
+// キャッシュに無いものは取りに行き、取れたら入れておく（何かの理由で保存が消えても、電波があれば自動で入れ直す）。
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
