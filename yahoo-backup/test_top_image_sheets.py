@@ -44,6 +44,29 @@ class SheetTest(unittest.TestCase):
         self.assertLess(ts.BOX, ts.CELL_W)
         self.assertLess(block_h, ts.CELL_H)
 
+    def test_excel_has_four_per_a4_page_with_codes_and_page_breaks(self):
+        import openpyxl
+        entries = ts.collect(self.imgs)
+        pages = ts.build_xlsx(entries, self.d / 'o.xlsx')
+        wb = openpyxl.load_workbook(self.d / 'o.xlsx')
+        ws = wb.active
+        self.assertEqual(pages, 2)
+        self.assertEqual(int(ws.page_setup.paperSize), 9)   # 9 = A4
+        self.assertEqual(ws.page_setup.orientation, 'portrait')
+        self.assertEqual([b.id for b in ws.row_breaks.brk], [4])
+        self.assertEqual(ws.print_area, "'トップ画像'!$A$1:$B$8")
+        # 商品コードは画像のすぐ下の行（2・4・6行目）に、左上→右上→左下→右下の順
+        self.assertEqual([ws['A2'].value, ws['B2'].value, ws['A4'].value, ws['B4'].value, ws['A6'].value, ws['B6'].value],
+                         ['bura00001', 'bura00002', 'bura00003', 'bura00004', 'bura00005', 'bura00006'])
+        anchors = [(im.anchor._from.col, im.anchor._from.row) for im in ws._images]
+        self.assertEqual(anchors, [(0, 0), (1, 0), (0, 2), (1, 2), (0, 4), (1, 4)])
+        self.assertEqual(ws['A1'].border.right.style, 'dashed')
+        self.assertEqual(ws['A2'].border.bottom.style, 'dashed')
+        # 1ページ分（4行）の高さが、A4 から上下の余白を引いた高さに収まる
+        page_h_mm = sum(ws.row_dimensions[r].height for r in range(1, 5)) / 72 * 25.4
+        self.assertLess(page_h_mm, 297 - 10)
+        self.assertLess(2 * ts.X_CELL_W_MM, 210 - 10)
+
     def test_no_images_is_refused(self):
         with self.assertRaises(ValueError):
             ts.build([], self.d / 'o.pdf')

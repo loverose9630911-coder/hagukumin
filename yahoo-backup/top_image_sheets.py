@@ -72,13 +72,96 @@ def build(entries, out_pdf, title='トップ画像'):
     return (len(entries) + 3) // 4
 
 
+# ---------------------------------------------------------------- Excel 版
+# Excel は1行の高さが 409pt（約144mm）までなので、1つの枠を「画像の行」と「商品コードの行」の2行で作る。
+# 印刷の余白（各5mm）の内側に収まるよう、枠は 99mm × 140mm（A4 の4分の1 から余白の分だけ小さく）。
+# ページの区切りは4行ごとに入れ、「用紙に合わせる」は使わない（使うと区切りが無視されるため）。
+X_MARGIN_IN = 5 / 25.4                    # 余白 5mm（インチ）
+X_CELL_W_MM, X_IMG_ROW_MM, X_LABEL_ROW_MM = 99, 124, 16
+X_IMG_MM = 92
+EMU_PER_MM = 36000
+
+
+def mm_to_pt(v):
+    return v / 25.4 * 72
+
+
+def col_width_chars(width_mm):
+    """列の幅（mm）→ Excel の列幅（標準フォントの数字の幅 7px・96dpi で換算）。"""
+    px = width_mm / 25.4 * 96
+    return round((px - 5) / 7, 2)
+
+
+def build_xlsx(entries, out_xlsx, title='トップ画像'):
+    from openpyxl import Workbook
+    from openpyxl.drawing.image import Image as XLImage
+    from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, OneCellAnchor
+    from openpyxl.drawing.xdr import XDRPositiveSize2D
+    from openpyxl.styles import Alignment, Border, Font, Side
+    from openpyxl.worksheet.pagebreak import Break, RowBreak
+
+    if not entries:
+        raise ValueError('画像がありません')
+    wb = Workbook()
+    ws = wb.active
+    ws.title = title
+    pages = (len(entries) + 3) // 4
+    last_row = pages * 4
+    for col in ('A', 'B'):
+        ws.column_dimensions[col].width = col_width_chars(X_CELL_W_MM)
+    for r in range(1, last_row + 1):
+        ws.row_dimensions[r].height = round(mm_to_pt(X_IMG_ROW_MM if r % 2 else X_LABEL_ROW_MM), 2)
+
+    cut = Side(style='dashed', color='BFBFBF')
+    for r in range(1, last_row + 1):
+        for c in (1, 2):
+            right = cut if c == 1 else None
+            bottom = cut if r % 4 == 2 else None          # 上下の枠の境目
+            ws.cell(r, c).border = Border(right=right, bottom=bottom)
+
+    off_x = (X_CELL_W_MM - X_IMG_MM) / 2 * EMU_PER_MM
+    for i, (code, path) in enumerate(entries):
+        page, pos = divmod(i, 4)
+        col0, row0 = pos % 2, page * 4 + (pos // 2) * 2       # 0 始まりの列・行（画像の行）
+        with Image.open(path) as im:
+            w, h = fit(im.width, im.height, X_IMG_MM)
+        img = XLImage(str(path))
+        img.anchor = OneCellAnchor(
+            _from=AnchorMarker(col=col0, colOff=int(off_x + (X_IMG_MM - w) / 2 * EMU_PER_MM),
+                               row=row0, rowOff=int(((X_IMG_ROW_MM - X_IMG_MM) / 2 + (X_IMG_MM - h) / 2) * EMU_PER_MM)),
+            ext=XDRPositiveSize2D(int(w * EMU_PER_MM), int(h * EMU_PER_MM)))
+        ws.add_image(img)
+        cell = ws.cell(row0 + 2, col0 + 1, code)               # 画像のすぐ下の行
+        cell.font = Font(size=9, color='333333')
+        cell.alignment = Alignment(horizontal='center', vertical='top')
+
+    ws.print_area = f'A1:B{last_row}'
+    for p in range(1, pages):
+        ws.row_breaks.append(Break(id=p * 4))
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.orientation = 'portrait'
+    ws.page_setup.scale = 100
+    ws.sheet_properties.pageSetUpPr.fitToPage = False
+    ws.print_options.horizontalCentered = True
+    ws.print_options.verticalCentered = True
+    m = ws.page_margins
+    m.left = m.right = m.top = m.bottom = X_MARGIN_IN
+    m.header = m.footer = 0
+    ws.sheet_view.view = 'pageLayout'
+    wb.save(out_xlsx)
+    return pages
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 2:
         print(__doc__)
         return 2
     entries = collect(argv[0])
-    pages = build(entries, argv[1])
+    if argv[1].lower().endswith('.xlsx'):
+        pages = build_xlsx(entries, argv[1])
+    else:
+        pages = build(entries, argv[1])
     print(f'OK  {len(entries)}商品 / A4 {pages}枚 → {argv[1]}')
     return 0
 
