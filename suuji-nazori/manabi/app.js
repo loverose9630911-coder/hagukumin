@@ -349,6 +349,7 @@
         '<circle class="fg" cx="22" cy="22" r="19"/></svg><b class="sec">' + Math.ceil(DELAY / 1000) + '</b></span>' +
         '</div>' +
         (ok ? '' : '<div class="pn-ans">こたえ： <span class="ansbox">' + M.ruby(q.choices[q.answer]) + '</span></div>') +
+        (q.explainFig ? '<div class="pn-fig">' + q.explainFig + '</div>' : '') +
         (q.explain ? '<div class="pn-exp">' + M.ruby(q.explain) + '</div>' : '') +
         '<div class="pn-next">つぎの もんだいへ すすむよ</div>';
       p.hidden = false;
@@ -460,6 +461,16 @@
     h += '<button class="btn" data-act="testvoice">こえを ためす</button>';
     h += '<p class="note">こえが でない ときは、たんまつの おとの おおきさと マナーモードを たしかめてください。</p>';
     h += '<button class="btn danger" data-act="reset">きろく（★）を けす</button>';
+    var P = window.MANABI_PHOTOS || {}, keys = Object.keys(P);
+    if (keys.length) {
+      h += '<details class="credits"><summary>しゃしんの でどころ（おとなの かたへ）</summary>' +
+        '<p class="note">しゃしんは Wikimedia Commons の じゆうに つかえる しゃしん（CC0・パブリックドメイン・CC BY・CC BY-SA）を、正方形に きりぬき・ちいさく して つかって います。</p><ul>' +
+        keys.map(function (k) {
+          var c = P[k];
+          return '<li><b>' + M.esc(c.ja) + '</b>：' + M.esc(c.artist) + '／' + (c.license_url ? '<a href="' + M.esc(c.license_url) + '" target="_blank" rel="noopener">' + M.esc(c.license) + '</a>' : M.esc(c.license)) +
+            '／<a href="' + M.esc(c.page) + '" target="_blank" rel="noopener">もとの しゃしん</a></li>';
+        }).join('') + '</ul></details>';
+    }
     h += '</section>';
     $app.innerHTML = h;
   }

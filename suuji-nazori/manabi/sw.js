@@ -1,7 +1,10 @@
 /* まなびのもり Service Worker（cache-first・一度ひらけば電波がなくても動く）
  * 中身を変えたら CACHE の番号を上げる（v1 → v2）。端末の中身が新しい版に入れ替わる。
- * キャラ画像は すうじアプリと共用（../assets/img/）。 */
-var CACHE = 'manabi-v3';
+ * キャラ画像は すうじアプリと共用（../assets/img/）。
+ * 写真（img/photos/*.jpg）は data/photos.js の 一覧から 自動で 入れる（tools/fetch_photos.py build で 一覧が 変わる）。 */
+var CACHE = 'manabi-v4';
+var window = self;
+try { importScripts('data/photos.js'); } catch (e) { /* 一覧が 読めなくても 写真なしで 動く */ }
 var ASSETS = [
   './',
   'index.html',
@@ -9,6 +12,8 @@ var ASSETS = [
   'app.js',
   'manifest.webmanifest',
   'data/common.js',
+  'data/diagrams.js',
+  'data/photos.js',
   'data/math.js',
   'data/english.js',
   'data/kanji.js',
@@ -24,7 +29,7 @@ var ASSETS = [
   '../assets/img/ch-panda.png',
   '../assets/img/ch-beaver.png',
   '../assets/img/ch-kozou.png'
-];
+].concat(Object.keys(self.MANABI_PHOTOS || {}).map(function (k) { return 'img/photos/' + k + '.jpg'; }));
 
 self.addEventListener('install', function (e) {
   e.waitUntil(

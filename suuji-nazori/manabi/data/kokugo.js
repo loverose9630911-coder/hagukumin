@@ -6,11 +6,13 @@
   'use strict';
   var M = window.MANABI;
   var K = window.MANABI_KANJI || {};
+  var DG = M.dg;
+  function baseText(t) { return String(t).replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1'); }
 
   function q4(r, o) {
     var c = M.makeChoices(o.ans, o.wrong, r);
     return { q: o.q, say: o.say, fig: o.fig, choices: c.choices, answer: c.answer, explain: o.explain, key: o.key,
-      okSay: o.okSay, check: o.check || { t: 'kokugo', a: o.ans }, wide: o.wide };
+      okSay: o.okSay, check: o.check || { t: 'kokugo', a: o.ans }, wide: o.wide, explainFig: o.ef };
   }
   function sample(r, arr, n, not) { return r.shuffle(arr.filter(function (x) { return not.indexOf(x) < 0; })).slice(0, n); }
 
@@ -67,10 +69,17 @@
     ['🚃', 'でんしゃ', ['でんしや', 'でっしゃ', 'でんしゃあ']], ['🚲', 'じてんしゃ', ['じてんしや', 'じでんしゃ', 'じてっしゃ']], ['🧼', 'せっけん', ['せつけん', 'せけん', 'せっけえん']],
     ['🍃', 'はっぱ', ['はつぱ', 'はぱ', 'はっぱあ']], ['🕯️', 'ろうそく', ['ろおそく', 'ろそく', 'ろーそく']]
   ];
+  // 写真の key（data/photos.js に あれば 絵文字の かわりに 写真）。家族・しゃしん は 絵文字のまま
+  var WORD_PHOTO = { 'パン': 'bread', 'バス': 'bus', 'ケーキ': 'cake', 'ジュース': 'juice', 'テレビ': 'tv', 'ピアノ': 'pianoinst', 'トマト': 'tomato', 'ライオン': 'lion',
+    'ペンギン': 'penguin', 'バナナ': 'banana', 'サッカー': 'soccerball', 'クッキー': 'cookie', 'ゲーム': 'game', 'ハンバーガー': 'hamburger', 'ポテト': 'fries',
+    'ロケット': 'rocket', 'プリン': 'pudding', 'カメラ': 'camera', 'ミルク': 'milk', 'ギター': 'guitar',
+    'がっこう': 'school', 'らっぱ': 'trumpet', 'きつね': 'fox', 'ひこうき': 'airplane', 'ぼうし': 'hat', 'こおり': 'ice', 'おおかみ': 'wolf', 'とけい': 'clock',
+    'きゅうり': 'cucumber', 'ちょうちょ': 'butterfly', 'でんしゃ': 'train', 'じてんしゃ': 'bicycle', 'せっけん': 'soap', 'はっぱ': 'leaves', 'ろうそく': 'candle' };
+  [KATA, SOKUON].forEach(function (list) { list.forEach(function (it) { if (WORD_PHOTO[it[1]]) it[0] = M.photo(WORD_PHOTO[it[1]], it[0], it[1]); }); });
   function picWord(list, prompt, exp) {
     return function (r) {
       var it = r.pick(list);
-      return q4(r, { q: prompt, fig: M.fig.big(it[0], 'emoji'), ans: it[1], wrong: it[2], explain: exp(it[1]), okSay: [[it[1], 'ja']], key: it[1] });
+      return q4(r, { q: prompt, fig: M.fig.big(it[0], 'emoji'), ans: it[1], wrong: it[2], explain: exp(it[1]), okSay: [[it[1], 'ja']], key: it[1], ef: DG.kanaBoxes(it[1]) });
     };
   }
   M.addUnits('kokugo', 1, kanjiUnits(1).concat([
@@ -78,7 +87,7 @@
     { id: 'hawoe', title: '「は」「を」「へ」', icon: '🧷', gen: function (r) {
       var it = r.pick(HAWOE);
       return q4(r, { q: '＿に はいる もじは どれ？', say: 'あなに はいる もじは どれ？', fig: M.fig.big(it[0].replace('＿', '<u class="blank">　</u>')), ans: it[1], wrong: HAWOE_SET[it[1]],
-        explain: HAWOE_EXP[it[1]] + '「' + it[0].replace('＿', it[1]) + '」', key: it[0] });
+        explain: HAWOE_EXP[it[1]] + '「' + it[0].replace('＿', it[1]) + '」', key: it[0], ef: DG.particle(it[0], it[1]) });
     } },
     { id: 'sokuon', title: 'ちいさい「っ」・のばす おと', icon: '🎵', gen: picWord(SOKUON, 'えに あう ことばを ただしく かいて いるのは？', function (w) { return 'ただしく かくと 「' + w + '」。こえに だして たしかめよう。'; }) }
   ]));
@@ -109,24 +118,25 @@
       var p = r.pick(HANTAI), dir = r.int(0, 1), x = p[dir], y = p[1 - dir];
       var pool = []; HANTAI.forEach(function (q) { if (q !== p) pool.push(q[0], q[1]); });
       return q4(r, { q: '「' + x + '」の はんたいの いみの ことばは？', ans: y, wrong: sample(r, pool, 3, [x, y]),
-        explain: '「' + x + '」と 「' + y + '」は はんたいの いみ。', key: x });
+        explain: '「' + x + '」と 「' + y + '」は はんたいの いみ。', key: x, ef: DG.opposite(x, y) });
     } },
     { id: 'nakama', title: 'なかまの ことば', icon: '🧺', gen: function (r) {
       var gi = r.int(0, NAKAMA.length - 1), g = NAKAMA[gi], members = r.shuffle(g[1]).slice(0, 3);
       if (r.chance(0.5)) {
         var other = r.pick(NAKAMA.filter(function (x) { return x !== g; })), odd = r.pick(other[1]);
         return q4(r, { q: 'なかまに 入らない ことばは どれ？', ans: odd, wrong: members,
-          explain: members.join('・') + 'は 「' + g[0] + '」の なかま。' + odd + 'は 「' + other[0] + '」。', key: 'o' + g[0] + odd });
+          explain: members.join('・') + 'は 「' + g[0] + '」の なかま。' + odd + 'は 「' + other[0] + '」。', key: 'o' + g[0] + odd, ef: DG.groupOf(g[0], members, odd, other[0]) });
       }
       return q4(r, { q: '「' + members.join('・') + '」を まとめて いう ことばは？', ans: g[0], wrong: sample(r, NAKAMA.map(function (x) { return x[0]; }), 3, [g[0]]),
-        explain: members.join('・') + 'は ぜんぶ 「' + g[0] + '」の なかま。', key: 'g' + members.join('') });
+        explain: members.join('・') + 'は ぜんぶ 「' + g[0] + '」の なかま。', key: 'g' + members.join(''), ef: DG.groupOf(g[0], members) });
     } },
     { id: 'shugo', title: '{主語|しゅご}と {述語|じゅつご}', icon: '🗣️', gen: function (r) {
       var s = r.pick(SHUGO), parts = s[0], askS = r.chance(0.5), idx = askS ? s[1] : s[2];
       var ans = parts[idx].replace(/。$/, ''), wrong = parts.filter(function (_, i) { return i !== idx; }).map(function (x) { return x.replace(/。$/, ''); });
       return q4(r, { q: askS ? 'この 文の 「{主語|しゅご}」（だれが・なにが）は どれ？' : 'この 文の 「{述語|じゅつご}」（どうする・どんなだ）は どれ？',
         fig: M.fig.big(parts.join(' '), 'sentence'), ans: ans, wrong: wrong,
-        explain: '{主語|しゅご}は 「' + parts[s[1]].replace(/。$/, '') + '」、{述語|じゅつご}は 「' + parts[s[2]].replace(/。$/, '') + '」。', key: (askS ? 's' : 'p') + parts.join('') });
+        explain: '{主語|しゅご}は 「' + parts[s[1]].replace(/。$/, '') + '」、{述語|じゅつご}は 「' + parts[s[2]].replace(/。$/, '') + '」。', key: (askS ? 's' : 'p') + parts.join(''),
+        ef: DG.sentence(parts, s[1], s[2]) });
     } }
   ]));
 
@@ -145,6 +155,16 @@
     return x.length === y.length ? 0 : (x.length < y.length ? -1 : 1);
   }
   M.__dictCmp = dictCmp;
+  // 2つの語を くらべて 順番が きまる 文字の 位置
+  function diffAt(a, b) {
+    var x = baseKey(a), y = baseKey(b);
+    for (var i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i] || a[i] !== b[i]) return i;
+    return Math.min(x.length, y.length) - 1;
+  }
+  function dictFig(ws) {
+    var sorted = ws.slice().sort(dictCmp);
+    return DG.dictOrder(sorted, sorted.map(function (w, i) { return diffAt(w, sorted[i < sorted.length - 1 ? i + 1 : i - 1]); }));
+  }
   var DICT_WORDS = ['あさがお', 'あめ', 'あり', 'あし', 'いぬ', 'いか', 'いちご', 'うさぎ', 'うみ', 'えんぴつ', 'おにぎり', 'かえる', 'かき', 'かさ', 'かめ', 'きつね', 'くじら', 'くも',
     'けしごむ', 'こあら', 'さくら', 'さかな', 'さる', 'しまうま', 'すいか', 'せみ', 'そら', 'たいこ', 'たこ', 'たぬき', 'ちきゅう', 'つくえ', 'てがみ', 'とけい', 'なす', 'にんじん',
     'ぬいぐるみ', 'ねこ', 'のはら', 'はさみ', 'はと', 'はな', 'ひまわり', 'ふうせん', 'へび', 'ほし', 'まど', 'みかん', 'むし', 'めがね', 'もも', 'やかん', 'ゆき', 'よる',
@@ -214,26 +234,27 @@
         if (ok && ws.every(function (w) { return w === best || dictCmp(best, w) < 0; })) break;
       }
       return q4(r, { q: '{国語|こくご}{辞典|じてん}で いちばん はじめに {出|で}て くる ことばは？', ans: best, wrong: ws.filter(function (w) { return w !== best; }),
-        explain: '{五十音|ごじゅうおん}（あいうえお）の じゅんに ならぶ。1{文字目|もじめ}が {同|おな}じ ときは 2{文字目|もじめ}で くらべる。', key: ws.slice().sort().join(','), check: { t: 'dict', words: ws } });
+        explain: '{五十音|ごじゅうおん}（あいうえお）の じゅんに ならぶ。1{文字目|もじめ}が {同|おな}じ ときは 2{文字目|もじめ}で くらべる。', key: ws.slice().sort().join(','), check: { t: 'dict', words: ws }, ef: dictFig(ws) });
     } },
     { id: 'kosoado', title: 'こそあど ことば', icon: '👉', gen: function (r) {
       var it = r.pick(KOSOADO), set = KOSOADO_W[it[2]], ans = set[it[3]];
       return q4(r, { q: '（　）に 入る ことばは？<br><small>（' + it[1] + '）</small>', fig: M.fig.big(it[0].replace('（　）', '<u class="blank">　　</u>'), 'sentence'),
         ans: ans, wrong: set.filter(function (x) { return x !== ans; }),
-        explain: '{近|ちか}くは 「こ」、あいての {近|ちか}くは 「そ」、{遠|とお}くは 「あ」、わからない ときは 「ど」。', key: it[0], check: { t: 'kokugo', a: ans } });
+        explain: '{近|ちか}くは 「こ」、あいての {近|ちか}くは 「そ」、{遠|とお}くは 「あ」、わからない ときは 「ど」。', key: it[0], check: { t: 'kokugo', a: ans }, ef: DG.kosoado(it[3], it[2]) });
     } },
     { id: 'kotowaza', title: 'ことわざ', icon: '🐒', gen: function (r) {
       var i = r.int(0, KOTOWAZA.length - 1), it = KOTOWAZA[i], pool = r.shuffle(kotoPool(i)).slice(0, 3);
       if (r.chance(0.6)) return q4(r, { q: '「' + it[0] + '」の いみは？', ans: it[1], wrong: pool.map(function (x) { return x[1]; }), wide: true,
-        explain: '「' + it[0] + '」は、' + it[1], key: 'm' + i });
+        explain: '「' + it[0] + '」は、' + it[1], key: 'm' + i, ef: DG.meaning(it[0], it[1]) });
       return q4(r, { q: '「' + it[1] + '」と いう いみの ことわざは？', ans: it[0], wrong: pool.map(function (x) { return x[0]; }), wide: true,
-        explain: '「' + it[0] + '」は、' + it[1], key: 'k' + i });
+        explain: '「' + it[0] + '」は、' + it[1], key: 'k' + i, ef: DG.meaning(it[0], it[1]) });
     } },
     { id: 'romaji', title: 'ローマ{字|じ}', icon: '🔤', gen: function (r) {
       var w = r.pick(ROMA_WORDS), s = toRoma(w);
       return q4(r, { q: '「' + w + '」を ローマ{字|じ}で {書|か}くと？', fig: M.fig.big(w), ans: '<span class="en">' + s + '</span>',
         wrong: romaWrong(r, s).map(function (x) { return '<span class="en">' + x + '</span>'; }),
-        explain: w.split('').map(function (c) { return c + '＝' + ROMA[c]; }).join('、') + '。', key: w, check: { t: 'roma', w: w } });
+        explain: w.split('').map(function (c) { return c + '＝' + ROMA[c]; }).join('、') + '。', key: w, check: { t: 'roma', w: w },
+        ef: DG.romaMap(w.split(''), w.split('').map(function (c) { return ROMA[c]; })) });
     } }
   ]));
 
@@ -267,6 +288,11 @@
     ['ぎょうにんべん', '彳', '後待役徒径'], ['こころ', '心', '思悪意感想急息悲念愛'], ['くちへん', '口', '味唱']
   ];
   M.__bushu = BUSHU;
+  // 部首の 位置（へん＝左・かんむり＝上・にょう＝左から下・あし＝下・つくり＝右）。字に よって ちがう ものは 書かない
+  var BUSHU_POS = { 'さんずい': 'hen', 'にんべん': 'hen', 'きへん': 'hen', 'いとへん': 'hen', 'ごんべん': 'hen', 'てへん': 'hen', 'ひへん': 'hen', 'のぎへん': 'hen',
+    'くちへん': 'hen', 'ぎょうにんべん': 'hen', 'くさかんむり': 'kanmuri', 'うかんむり': 'kanmuri', 'たけかんむり': 'kanmuri', 'あめかんむり': 'kanmuri',
+    'しんにょう（しんにゅう）': 'nyou', 'こころ': 'ashi', 'おおがい': 'tsukuri' };
+  var BUSHU_POS_NG = '愛'; // 「心」が 字の まんなかに ある
   var KANYOU_NG = [[0, 2]]; // どちらも「こまる」いみなので 同じ問題の選択肢に しない
   M.addUnits('kokugo', 4, kanjiUnits(4).concat([
     { id: 'kanyouku', title: '{慣用句|かんようく}', icon: '👃', gen: function (r) {
@@ -274,9 +300,9 @@
       KANYOU_NG.forEach(function (p) { if (p[0] === i) ng.push(p[1]); if (p[1] === i) ng.push(p[0]); });
       var pool = r.shuffle(KANYOU.filter(function (_, j) { return ng.indexOf(j) < 0; })).slice(0, 3);
       if (r.chance(0.6)) return q4(r, { q: '「' + it[0] + '」の {意味|いみ}は？', ans: it[1], wrong: pool.map(function (x) { return x[1]; }), wide: true,
-        explain: '「' + it[0] + '」は、' + it[1], key: 'm' + i });
+        explain: '「' + it[0] + '」は、' + it[1], key: 'm' + i, ef: DG.meaning(it[0], it[1]) });
       return q4(r, { q: '「' + it[1] + '」と いう {意味|いみ}の {慣用句|かんようく}は？', ans: it[0], wrong: pool.map(function (x) { return x[0]; }), wide: true,
-        explain: '「' + it[0] + '」は、' + it[1], key: 'k' + i });
+        explain: '「' + it[0] + '」は、' + it[1], key: 'k' + i, ef: DG.meaning(it[0], it[1]) });
     } },
     { id: 'tsunagi', title: 'つなぎ{言葉|ことば}', icon: '🔗', gen: function (r) {
       var it = r.pick(TSUNAGI);
@@ -284,14 +310,14 @@
         explain: { 'だから': '{前|まえ}の ことが {理由|りゆう}に なって {後|あと}の ことが {起|お}こる ときは 「だから」。', 'しかし': '{前|まえ}と {反対|はんたい}の ことが {続|つづ}く ときは 「しかし」。',
           'それとも': 'どちらかを えらぶ ときは 「それとも」。', 'それから': '{後|あと}に {続|つづ}けて {起|お}こった ことを {言|い}う ときは 「それから」。',
           'しかも': '{前|まえ}の ことに さらに {付|つ}け{加|くわ}える ときは 「しかも」。', 'たとえば': '{例|れい}を あげる ときは 「たとえば」。' }[it[1]],
-        key: it[0] });
+        key: it[0], ef: DG.tsunagi(it[1]) });
     } },
     { id: 'bushu', title: '{漢字|かんじ}の {部首|ぶしゅ}', icon: '🧩', gen: function (r) {
       var b = r.pick(BUSHU), kj = r.pick(b[2].split(''));
       return q4(r, { q: '「' + kj + '」の {部首|ぶしゅ}の {名前|なまえ}は？', fig: M.fig.big(kj, 'kanji xl'), ans: b[0],
         wrong: sample(r, BUSHU.map(function (x) { return x[0]; }), 3, [b[0]]),
         explain: '「' + kj + '」の {部首|ぶしゅ}は 「' + b[1] + '」（' + b[0] + '）。{同|おな}じ {部首|ぶしゅ}の {漢字|かんじ}：' + b[2].replace(kj, '').slice(0, 5).split('').join('・') + '。',
-        key: kj, check: { t: 'bushu', k: kj } });
+        key: kj, check: { t: 'bushu', k: kj }, ef: DG.bushuPos(kj, b[1], b[0], BUSHU_POS_NG.indexOf(kj) >= 0 ? null : BUSHU_POS[b[0]]) });
     } }
   ]));
 
@@ -344,22 +370,22 @@
         var other = it[son ? 2 : 1].filter(function (x) { return valid.indexOf(x) < 0 && avoid.indexOf(x) < 0; });
         return q4(r, { q: '「' + it[0] + '」の ' + (son ? '{尊敬語|そんけいご}' : 'けんじょう{語|ご}') + 'は どれ？', ans: ans, wrong: r.shuffle(other).slice(0, 1).concat(r.shuffle(wrong)),
           explain: '「' + it[0] + '」の {尊敬語|そんけいご}は ' + (it[1].join('・') || 'なし') + '、けんじょう{語|ご}は ' + (it[2].join('・') || 'なし') + '。{尊敬語|そんけいご}は {相手|あいて}を {高|たか}める、けんじょう{語|ご}は {自分|じぶん}を へりくだる {言|い}い{方|かた}。',
-          key: it[0] + c[1] + ans, check: { t: 'keigo', verb: c[0], kind: c[1] } });
+          key: it[0] + c[1] + ans, check: { t: 'keigo', verb: c[0], kind: c[1] }, ef: DG.keigo(son ? 0 : 1) });
       }
       var t = r.pick(KEIGO_TYPE);
       return q4(r, { q: '「' + t[0] + '」は どの {言|い}い{方|かた}？', ans: t[1], wrong: TYPES4.filter(function (x) { return x !== t[1]; }),
-        explain: '{尊敬語|そんけいご}は {相手|あいて}を {高|たか}める、けんじょう{語|ご}は {自分|じぶん}を へりくだる、ていねい{語|ご}は 「です・ます・ございます」の {言|い}い{方|かた}。', key: 't' + t[0] });
+        explain: '{尊敬語|そんけいご}は {相手|あいて}を {高|たか}める、けんじょう{語|ご}は {自分|じぶん}を へりくだる、ていねい{語|ご}は 「です・ます・ございます」の {言|い}い{方|かた}。', key: 't' + t[0], ef: DG.keigo(TYPES4.indexOf(t[1])) });
     } },
     { id: 'goshu', title: '{和語|わご}・{漢語|かんご}・{外来語|がいらいご}', icon: '🌏', gen: function (r) {
       var g = r.pick(GOSHU), w = r.pick(g[1]);
       return q4(r, { q: '「' + w + '」は どれに あたる？', ans: g[0], wrong: GOSHU.filter(function (x) { return x !== g; }).map(function (x) { return x[0]; }),
-        explain: '「' + w + '」は ' + g[0] + '。' + g[0] + 'は ' + g[2], key: w });
+        explain: '「' + w + '」は ' + g[0] + '。' + g[0] + 'は ' + g[2], key: w, ef: DG.goshu(GOSHU.indexOf(g)) });
     } },
     { id: 'jukugo', title: '{熟語|じゅくご}の {組|く}み{立|た}て', icon: '🧱', gen: function (r) {
       var gi = r.int(0, JUKUGO.length - 1), g = JUKUGO[gi], w = r.pick(g[1]);
       return q4(r, { q: '「' + w + '」の {組|く}み{立|た}ては どれ？', fig: M.fig.big(w, 'kanji'), ans: g[0], wide: true,
         wrong: r.shuffle(JUKUGO.filter(function (x) { return x !== g; })).slice(0, 3).map(function (x) { return x[0]; }),
-        explain: '「' + w + '」は、' + g[0] + '。', key: w });
+        explain: '「' + w + '」は、' + g[0] + '。', key: w, ef: DG.jukugo(w[0], w[1], gi) });
     } }
   ]));
 
@@ -412,20 +438,21 @@
       var i = r.int(0, YOJI.length - 1), it = YOJI[i], ng = [i];
       YOJI_NG.forEach(function (p) { if (p[0] === i) ng.push(p[1]); if (p[1] === i) ng.push(p[0]); });
       var pool = r.shuffle(YOJI.filter(function (_, j) { return ng.indexOf(j) < 0; })).slice(0, 3);
-      if (r.chance(0.6)) return q4(r, { q: '「' + it[0] + '」の {意味|いみ}は？', ans: it[1], wrong: pool.map(function (x) { return x[1]; }), wide: true, explain: '「' + it[0] + '」は、' + it[1], key: 'm' + i });
-      return q4(r, { q: '「' + it[1] + '」を {表|あらわ}す {言葉|ことば}は？', ans: it[0], wrong: pool.map(function (x) { return x[0]; }), wide: true, explain: '「' + it[0] + '」は、' + it[1], key: 'k' + i });
+      if (r.chance(0.6)) return q4(r, { q: '「' + it[0] + '」の {意味|いみ}は？', ans: it[1], wrong: pool.map(function (x) { return x[1]; }), wide: true, explain: '「' + it[0] + '」は、' + it[1], key: 'm' + i, ef: DG.meaning(it[0], it[1]) });
+      return q4(r, { q: '「' + it[1] + '」を {表|あらわ}す {言葉|ことば}は？', ans: it[0], wrong: pool.map(function (x) { return x[0]; }), wide: true, explain: '「' + it[0] + '」は、' + it[1], key: 'k' + i, ef: DG.meaning(it[0], it[1]) });
     } },
     { id: 'okuri', title: '{送|おく}りがな', icon: '✏️', gen: function (r) {
       var it = r.pick(OKURI), k = it[0], stem = it[1], o = it[2], ans = k + o;
       return q4(r, { q: '「' + stem + o + '」の {正|ただ}しい {送|おく}りがなは どれ？', fig: M.fig.big(stem + o), ans: ans, wrong: okuriWrong(k, stem, o),
-        explain: '「' + stem + o + '」は 「' + ans + '」と {書|か}く。', key: ans, check: { t: 'okuri', k: k, stem: stem, o: o } });
+        explain: '「' + stem + o + '」は 「' + ans + '」と {書|か}く。', key: ans, check: { t: 'okuri', k: k, stem: stem, o: o }, ef: DG.okuri(k, stem, o) });
     } },
     { id: 'doukun', title: '{同訓異字|どうくんいじ}', icon: '🔀', gen: function (r) {
       var set = r.pick(DOUKUN), uses = set.slice(1, 5).filter(Boolean), u = r.pick(uses);
       return q4(r, { q: '（　）に {入|はい}る {漢字|かんじ}は？　（' + set[0] + '）', fig: M.fig.big(u[0].replace('（　）', '<u class="blank">　　</u>'), 'sentence'),
         ans: u[1], wrong: set[5].filter(function (x) { return x !== u[1]; }),
-        explain: '「' + u[0].replace('（　）', u[1]) + '」。' + uses.map(function (x) { return x[1]; }).join('・') + 'は {同|おな}じ 「' + set[0] + '」でも {意味|いみ}が ちがう。',
-        key: u[0], check: { t: 'kokugo', a: u[1] } });
+        explain: '「' + u[0].replace('（　）', u[1]).replace(/。$/, '') + '」。' + uses.map(function (x) { return x[1]; }).join('・') + 'は {同|おな}じ 「' + set[0] + '」でも {意味|いみ}が ちがう。',
+        key: u[0], check: { t: 'kokugo', a: u[1] },
+        ef: DG.branch(set[0], uses.map(function (x) { return [x[1], baseText(x[0]).replace('（　）', x[1])]; }), uses.indexOf(u)) });
     } }
   ]));
 

@@ -61,12 +61,25 @@
     if (pool.length < 3) throw new Error('4択が作れません: ' + correct + ' / ' + wrongs.join(','));
     var wr = pool.slice(0, 3);
     var all = rng.shuffle([correct].concat(wr));
-    return { choices: all, answer: all.indexOf(correct) };
+    var ans = all.indexOf(correct);
+    // 写真が ある ものと ない ものが まざると、写真だけ 目立って こたえの ヒントに なるので、そろわない ときは ぜんぶ 絵文字に もどす
+    var ph = all.filter(function (c) { return /<img class="photo"/.test(String(c)); }).length;
+    if (ph && ph < all.length) all = all.map(M.unphoto);
+    return { choices: all, answer: ans };
   };
   // 見た目が同じ選択肢を同じとみなすためのキー
   M.choiceKey = function (html) {
-    return String(html).replace(/<[^>]*>/g, '|').replace(/\s+/g, ' ').trim();
+    return String(html).replace(/<img[^>]*src="([^"]+)"[^>]*>/g, '[$1]').replace(/<[^>]*>/g, '|').replace(/\s+/g, ' ').trim();
   };
+  /* 写真（Wikimedia Commons から取得し、data/photos.js に 出典が あるもの）。なければ 絵文字 */
+  M.photo = function (key, emoji, alt) {
+    var P = window.MANABI_PHOTOS || {};
+    if (P[key]) return '<img class="photo" src="img/photos/' + key + '.jpg" alt="' + (alt || P[key].ja || '') + '" data-e="' + emoji + '" loading="lazy">';
+    return emoji;
+  };
+  // 写真を 絵文字に もどす（data-e に 絵文字を 入れて ある）
+  M.unphoto = function (html) { return String(html).replace(/<img class="photo"[^>]*data-e="([^"]*)"[^>]*>/g, '$1'); };
+  M.hasPhoto = function (key) { return !!(window.MANABI_PHOTOS || {})[key]; };
 
   // 数の誤答候補（近い数・位のずれ）を作る。min 未満は除く
   M.nearNums = function (ans, rng, opt) {

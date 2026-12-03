@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {} };
 vm.createContext(ctx);
-for (const f of ['data/common.js', 'data/math.js']) vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), ctx, { filename: f });
+for (const f of ['data/common.js', 'data/diagrams.js', 'data/math.js']) vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), ctx, { filename: f });
 const M = ctx.window.MANABI;
 const N = +(process.argv[2] || 2000);
 

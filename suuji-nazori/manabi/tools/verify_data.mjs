@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {} };
 vm.createContext(ctx);
-for (const f of ['data/common.js', 'data/english.js', 'data/kanji.js', 'data/kokugo.js']) vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), ctx, { filename: f });
+for (const f of ['data/common.js', 'data/diagrams.js', 'data/photos.js', 'data/english.js', 'data/kanji.js', 'data/kokugo.js']) vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), ctx, { filename: f });
 const M = ctx.window.MANABI;
 const N = +(process.argv[2] || 1500);
 
@@ -29,9 +29,9 @@ function check(q, maps) {
   const c = q.check || {}, T = q.choices.map(text), A = T[q.answer];
   switch (c.t) {
     case 'vocab': {
-      if (c.mode === 'pic2en') { if (A !== c.en) return '正解が単語と合わない'; return pairCheck(maps, c.en, text(q.fig) || q.fig, 'pic'); }
+      if (c.mode === 'pic2en') { if (A !== c.en) return '正解が単語と合わない'; return pairCheck(maps, c.en, M.choiceKey(M.unphoto(q.fig)), 'pic'); }
       if (c.mode === 'ja2en') { if (A !== c.en) return '正解が単語と合わない'; return pairCheck(maps, c.en, 'ja:' + text(q.q).replace(/^「|」は えいごで なんと いう？$/g, ''), 'ja'); }
-      if (c.mode === 'hear2pic') { if (q.say[1][0] !== c.en) return '読み上げが単語と合わない'; return pairCheck(maps, c.en, q.choices[q.answer].replace(/<[^>]*>/g, ''), 'pic'); }
+      if (c.mode === 'hear2pic') { if (q.say[1][0] !== c.en) return '読み上げが単語と合わない'; return pairCheck(maps, c.en, M.choiceKey(M.unphoto(q.choices[q.answer])), 'pic'); }
       if (c.mode === 'en2ja') { if (text(q.fig) !== c.en) return '表示が単語と合わない'; return pairCheck(maps, c.en, 'ja:' + A, 'ja'); }
       return '未対応 mode';
     }
@@ -68,6 +68,7 @@ for (const subj of ['english', 'kokugo']) {
         if (/undefined|NaN|null/.test(blob)) errs.push('undefined/NaN を含む');
         if (!q.key) errs.push('key なし');
         if (!q.explain) errs.push('解説なし');
+        { const ph = q.choices.filter(c => /<img class="photo"/.test(c)).length; if (ph && ph < 4) errs.push('写真と 絵文字が まざった 4択'); }
         const e = check(q, maps); if (e) errs.push(e);
         if (errs.length) { bad++; if (bad <= 3) problems.push(`${subj} ${g}年 ${u.id}: ${errs.join('・')}\n   問題: ${text(q.q)} ${q.fig ? '[図] ' + text(q.fig).slice(0, 40) : ''}\n   選択肢: ${T(q)}  answer=${q.answer}`); }
       }
