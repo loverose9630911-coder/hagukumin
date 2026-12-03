@@ -99,6 +99,53 @@ button{font-family:inherit;cursor:pointer}
   border-radius:3px;animation:fall var(--d) linear forwards;opacity:.9}
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 
+/* ---------- かけざん・わりざん：メニューの だんボタン ---------- */
+.stage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.stagebtn{display:flex;align-items:center;gap:10px;border:none;border-radius:20px;background:#fff;
+  box-shadow:0 4px 0 #E8D9B8;padding:10px 14px;text-align:left;min-height:72px;font-family:inherit}
+.stagebtn:active{transform:translateY(3px);box-shadow:0 1px 0 #E8D9B8}
+.stagebtn .si{font-size:30px;line-height:1}
+.stagebtn .sn{flex:1;font-size:16px;font-weight:800;color:#4A3B2A;line-height:1.35}
+.stagebtn .sn small{display:block;font-size:12px;color:#A08F72;font-weight:700}
+.stagebtn .ss{font-size:15px;color:#FFB302;white-space:nowrap}
+.stagebtn.locked{background:#F3EEE3;box-shadow:none}
+.stagebtn.locked .sn,.stagebtn.locked .si{opacity:.45}
+.sub-label{margin:10px 0 6px;color:#A08F72;font-size:13px;font-weight:700;text-align:left}
+
+/* ---------- かけざん・わりざん：もんだい ---------- */
+#scr-quiz{align-items:center}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 14px}
+.q-title{background:#fff;border-radius:999px;padding:6px 16px;box-shadow:0 3px 0 #E8D9B8;font-weight:800;color:#7A6A50;font-size:15px;text-align:center}
+.q-prog{font-size:15px;color:#7A6A50;font-weight:700;min-width:52px;text-align:center}
+.q-body{flex:1;width:min(720px,100%);overflow-y:auto;padding:0 12px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;-webkit-overflow-scrolling:touch}
+.q-text{background:#fff;border-radius:20px;padding:10px 16px;box-shadow:0 3px 0 #E8D9B8;font-size:18px;line-height:1.6;color:#4A3B2A;text-align:center;font-weight:700;max-width:100%}
+.q-expr{font-size:46px;font-weight:800;color:#FF8A3D;letter-spacing:.04em;line-height:1.1}
+.q-expr.small{font-size:28px;color:#C77F00}
+.q-pic{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.plates{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}
+.plate{background:#fff;border-radius:18px;box-shadow:0 3px 0 #E8D9B8;padding:6px 8px 8px;display:flex;flex-direction:column;
+  align-items:center;min-width:58px;position:relative;transition:transform .25s,box-shadow .25s}
+.plate .ch{width:var(--ah,36px);height:var(--ah,36px)}
+.plate .fr{display:grid;grid-template-columns:repeat(var(--cols,3),1.15em);justify-content:center;gap:0 1px;font-size:var(--fs,26px);line-height:1.15;min-height:1.2em;text-align:center}
+.plate .fr span{transition:transform .2s}
+.plate .fr span.hide{transform:scale(0)}
+.plate.hl{box-shadow:0 0 0 4px #FFB302,0 3px 0 #E8D9B8;transform:translateY(-3px)}
+.plate .tot{position:absolute;top:-12px;right:-8px;background:#FF8A3D;color:#fff;border-radius:999px;font-weight:800;font-size:16px;padding:1px 9px;box-shadow:0 2px 0 #D96F27}
+.pile{display:grid;grid-template-columns:repeat(var(--pcols,6),1.15em);justify-content:center;gap:0 1px;font-size:var(--fs,26px);
+  background:rgba(255,255,255,.6);border:3px dashed #E3D3AE;border-radius:18px;padding:6px 10px;line-height:1.15;text-align:center;max-width:100%}
+.pile span.gone{visibility:hidden}
+.q-help{font-size:16px;color:#7A6A50;min-height:22px;text-align:center;font-weight:700}
+.q-choices{display:flex;gap:12px;justify-content:center;padding:8px 12px calc(14px + env(safe-area-inset-bottom));width:min(560px,100%)}
+.ansbtn{flex:1;height:96px;border:none;border-radius:26px;background:#fff;box-shadow:0 5px 0 #E8D9B8;font-size:48px;font-weight:800;color:#4A3B2A;font-family:inherit}
+.ansbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #E8D9B8}
+.ansbtn.ng{background:#F1ECE4;color:#C9BBA6;box-shadow:none}
+.ansbtn.ok{background:#E3F7DF;color:#3E9B33;box-shadow:0 0 0 4px #7BC86C}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.cele-stage .plates{--ah:44px}
+.res-stars{font-size:64px;letter-spacing:4px;color:#FFB302;text-shadow:0 3px 0 #C98A00}
+.res-stars .off{color:#E5DCCB;text-shadow:none}
+
 /* ---------- なまえ設定 ---------- */
 .dialog{position:absolute;inset:0;background:rgba(74,59,42,.35);display:flex;
   align-items:center;justify-content:center;z-index:9}
@@ -109,6 +156,8 @@ button{font-family:inherit;cursor:pointer}
 .field input{width:100%;border:2px solid #E8D9B8;border-radius:12px;padding:10px;font-size:17px;font-family:inherit}
 .card .row{margin-top:14px}
 .card p.note{font-size:12px;color:#A08F72;margin-top:2px}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#7A6A50;margin-top:6px}
+.check input{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -120,14 +169,16 @@ button{font-family:inherit;cursor:pointer}
     <div class="friends" id="friends"></div>
     <p class="tagline">なぞって かぞえて あそぼう！</p>
     <div class="menu-scroll">
+      <h2 class="sec-label">✖️➗ かけざん・わりざん（たしざんの つぎ）</h2>
+      <div class="stage-grid" id="grid-mul"></div>
       <h2 class="sec-label">🍎 １から１０</h2>
       <div class="num-grid" id="grid-basic"></div>
       <h2 class="sec-label">🌟 ２けたに チャレンジ！（１１〜３０）</h2>
       <div class="num-grid" id="grid-adv"></div>
       <h2 class="sec-label">🚀 もっと チャレンジ！（３１〜５０）</h2>
       <div class="num-grid" id="grid-adv2"></div>
-      <h2 class="sec-label">👑 おおきな すうじ（６０〜１００）</h2>
-      <div class="num-grid" id="grid-big"></div>
+      <h2 class="sec-label">👑 おおきな すうじ（５１〜１００）</h2>
+      <div id="grid-big"></div>
     </div>
     <div class="menu-foot">
       <button class="chip" id="btn-sound">♪ おと ON</button>
@@ -147,6 +198,22 @@ button{font-family:inherit;cursor:pointer}
     <footer class="tr-foot"><span id="tr-hint">みどりの ● から ゆびで なぞってね</span></footer>
   </section>
 
+  <!-- ======== かけざん・わりざん：もんだい ======== -->
+  <section class="screen hidden" id="scr-quiz">
+    <header class="q-head">
+      <button class="round-btn" id="q-back" aria-label="もどる">‹</button>
+      <div class="q-title" id="q-title"></div>
+      <div class="q-prog" id="q-prog"></div>
+    </header>
+    <div class="q-body">
+      <div class="q-expr" id="q-expr"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-pic" id="q-pic"></div>
+      <div class="q-help" id="q-help"></div>
+    </div>
+    <div class="q-choices" id="q-choices"></div>
+  </section>
+
   <!-- ======== おいわい（カウント演出） ======== -->
   <section class="screen hidden" id="scr-cele">
     <div class="cele-top"><div class="cele-count" id="cele-count">&nbsp;</div></div>
@@ -158,6 +225,9 @@ button{font-family:inherit;cursor:pointer}
           <button class="btn" id="btn-again">もういちど</button>
           <button class="btn primary" id="btn-next">つぎの すうじ</button>
           <button class="btn ghost" id="btn-home">メニュー</button>
+          <button class="btn hidden" id="btn-qagain">もういちど</button>
+          <button class="btn primary hidden" id="btn-qnext">つぎの もんだい</button>
+          <button class="btn ghost hidden" id="btn-qhome">メニュー</button>
         </div>
       </div>
     </div>
@@ -177,6 +247,7 @@ button{font-family:inherit;cursor:pointer}
         <input id="in-yomi" maxlength="10" value="つばき">
         <p class="note">れい：椿來 → つばき</p>
       </div>
+      <label class="check"><input type="checkbox" id="in-mulall">（おうちの ひと）かけざん・わりざんの だんを ぜんぶ ひらく</label>
       <div class="row">
         <button class="btn primary" id="btn-name-save">ほぞん</button>
         <button class="btn" id="btn-name-close">とじる</button>
@@ -602,7 +673,7 @@ function strokeDone() {
     tr.done = true;
     sfx.numDone();
     updateHint();
-    setTimeout(function () { celebrate(tr.model.n); }, 750);
+    setTimeout(function () { if (tr.onDone) tr.onDone(); else celebrate(tr.model.n); }, 750);
   } else {
     sfx.stroke();
     updateHint();
@@ -656,18 +727,22 @@ cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
  * 画面の切りかえ
  * =================================================================== */
 function show(id) {
-  ['scr-menu', 'scr-trace', 'scr-cele'].forEach(function (s) {
+  ['scr-menu', 'scr-trace', 'scr-cele', 'scr-quiz'].forEach(function (s) {
     $(s).classList.toggle('hidden', s !== id);
   });
 }
 
 var NUMBERS = [];
-for (var i = 1; i <= 50; i++) NUMBERS.push(i);   // メニューに出す数字。増やすときはここ
-[60, 70, 80, 90, 100].forEach(function (n) { NUMBERS.push(n); });
+for (var i = 1; i <= 100; i++) NUMBERS.push(i);   // メニューに出す数字（1〜100 すべて）
 
-function openTrace(n) {
+/* opts.onDone：なぞり終わったら おいわいの かわりに呼ぶ（かけざん・わりざんの こたえを かくとき）
+   opts.say：はじめに よみあげる ことば */
+function openTrace(n, opts) {
+  opts = opts || {};
   tr.model = buildNumber(n);
   tr.si = 0; tr.prog = 0; tr.done = false; tr.active = false; tr.pressed = false; tr.pid = null;
+  tr.onDone = opts.onDone || null;
+  tr.opts = opts;
   fx = [];
   $('tr-number').textContent = n;
   $('tr-yomi').textContent = yomi(n);
@@ -675,7 +750,7 @@ function openTrace(n) {
   fitView();
   updateHint();
   if (!rafOn) { rafOn = true; requestAnimationFrame(loop); }
-  tts.say('すうじの ' + yomi(n) + '！ みどりの まるから なぞってね');
+  tts.say(opts.say || ('すうじの ' + yomi(n) + '！ みどりの まるから なぞってね'));
 }
 
 /* =====================================================================
@@ -713,6 +788,7 @@ function confettiBurst() {
 function celebrate(n) {
   if (celebrating) return;
   celebrating = true;
+  praiseMode(false);
 
   var plan = countPlan(n);
   var stage = $('cele-stage');
@@ -802,25 +878,400 @@ function celebrate(n) {
 /* =====================================================================
  * メニュー
  * =================================================================== */
+function zen(n) { return String(n).replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0xFEE0); }); }
 function buildMenu() {
   var stars = {};
   try { stars = JSON.parse(store('suuji.stars') || '{}'); } catch (e) {}
   var basic = $('grid-basic'), adv = $('grid-adv'), adv2 = $('grid-adv2'), big = $('grid-big');
   basic.innerHTML = ''; adv.innerHTML = ''; adv2.innerHTML = ''; big.innerHTML = '';
+  /* 51〜100 は 10ずつの だんに わける（５１〜６０、６１〜７０ …） */
+  var bigGrids = {};
+  for (var d = 5; d <= 9; d++) {
+    var lab = document.createElement('h3');
+    lab.className = 'sub-label';
+    lab.textContent = zen(d * 10 + 1) + '〜' + zen(d * 10 + 10);
+    var gr = document.createElement('div');
+    gr.className = 'num-grid';
+    big.appendChild(lab); big.appendChild(gr);
+    bigGrids[d] = gr;
+  }
   NUMBERS.forEach(function (n) {
     var b = document.createElement('button');
     b.className = 'numbtn' + (n > 10 ? ' adv' : '');
     b.dataset.n = n;
     b.innerHTML = '<b>' + n + '</b><i>' + '★'.repeat(stars[n] || 0) + '</i>';
     b.addEventListener('click', function () { sfx.ensure(); openTrace(n); });
-    (n <= 10 ? basic : (n <= 30 ? adv : (n <= 50 ? adv2 : big))).appendChild(b);
+    (n <= 10 ? basic : (n <= 30 ? adv : (n <= 50 ? adv2 : bigGrids[Math.floor((n - 1) / 10)]))).appendChild(b);
   });
+  buildMulMenu();
 }
 $('friends').innerHTML = ANIMALS.map(animalHTML).join('');
 
+/* =====================================================================
+ * かけざん・わりざん（たしざんが できる 4さい むけ。絵で かんがえる だんから じゅんに）
+ *  1 まとまりを かぞえよう（2〜5こずつ × 2〜4さら）
+ *  2 2・5・3・4の だん   3 6・7・8・9の だん
+ *  4 おなじ かずずつ わけよう（ぜんぶで 20こまで）   5 わりざん（くくの ぎゃく・あまりなし）
+ * 1かい 5もん。3つの こたえから えらぶ → こたえの すうじを なぞる → おいわい。
+ * 1かいめで 3もん いじょう せいかい（★1つ いじょう）で つぎの だんが ひらく。
+ * =================================================================== */
+var FRUITS = [['🍎', 'りんご'], ['🍓', 'いちご'], ['🍊', 'みかん'], ['🍇', 'ぶどう'], ['🍑', 'もも'], ['🍒', 'さくらんぼ'], ['🍌', 'バナナ']];
+var PER_STAGE = 5;
+function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+var STAGES = [
+  { id: 's1', icon: '🍎', name: 'まとまりを かぞえよう', sub: 'おなじ かずの まとまり', gen: function () { return { kind: 'mul', n: ri(2, 5), k: ri(2, 4), story: true }; } },
+  { id: 's2', icon: '✖️', name: '2・5・3・4の だん', sub: 'かけざん（くく）', gen: function () { return { kind: 'mul', n: pickOne([2, 5, 3, 4]), k: ri(1, 9) }; } },
+  { id: 's3', icon: '🌟', name: '6・7・8・9の だん', sub: 'かけざん（くく）', gen: function () { return { kind: 'mul', n: ri(6, 9), k: ri(1, 9) }; } },
+  { id: 's4', icon: '🍰', name: 'おなじ かずずつ わけよう', sub: 'わりざんの はじめ', gen: function () { var d = ri(2, 4), q = ri(1, 5); return { kind: 'div', d: d, q: q, total: d * q, story: true }; } },
+  { id: 's5', icon: '➗', name: 'わりざん', sub: 'くくの ぎゃく（あまりなし）', gen: function () { var d = ri(2, 9), q = ri(1, 9); return { kind: 'div', d: d, q: q, total: d * q }; } }
+];
+
+/* かぞえかた（こ・ひき）の よみ。こえで よむときに つかう */
+function koYomi(n) {
+  var y = yomi(n), o = n % 10;
+  if (n === 100) return 'ひゃっこ';
+  if (o === 0) return y.replace(/じゅう$/, 'じゅっ') + 'こ';
+  if (o === 1) return y.replace(/いち$/, 'いっ') + 'こ';
+  if (o === 6) return y.replace(/ろく$/, 'ろっ') + 'こ';
+  if (o === 8) return y.replace(/はち$/, 'はっ') + 'こ';
+  return y + 'こ';
+}
+function hikiYomi(n) {
+  var y = yomi(n), o = n % 10;
+  if (o === 0) return y.replace(/じゅう$/, 'じゅっ') + 'ぴき';
+  if (o === 1) return y.replace(/いち$/, 'いっ') + 'ぴき';
+  if (o === 3) return y + 'びき';
+  if (o === 6) return y.replace(/ろく$/, 'ろっ') + 'ぴき';
+  if (o === 8) return y.replace(/はち$/, 'はっ') + 'ぴき';
+  return y + 'ひき';
+}
+/* がめんに だす とき（すうじ＋かな）：3びき・6ぴき・2ひき */
+function hikiDisp(n) { var o = n % 10; return n + ([1, 6, 8, 0].indexOf(o) >= 0 ? 'ぴき' : (o === 3 ? 'びき' : 'ひき')); }
+
+function mulRec() {
+  var r;
+  try { r = JSON.parse(store('suuji.mul') || '{}') || {}; } catch (e) { r = {}; }
+  if (!r.stars || typeof r.stars !== 'object') r.stars = {};
+  return r;
+}
+function stageOpen(i) {
+  if (i === 0 || store('suuji.mul.all') === '1') return true;
+  return (mulRec().stars[STAGES[i - 1].id] || 0) >= 1;
+}
+function buildMulMenu() {
+  var g = $('grid-mul');
+  if (!g) return;
+  var rec = mulRec();
+  g.innerHTML = '';
+  STAGES.forEach(function (st, i) {
+    var open = stageOpen(i), n = rec.stars[st.id] || 0;
+    var b = document.createElement('button');
+    b.className = 'stagebtn' + (open ? '' : ' locked');
+    b.dataset.stage = i;
+    b.innerHTML = '<span class="si">' + (open ? st.icon : '🔒') + '</span>' +
+      '<span class="sn">' + (i + 1) + '. ' + st.name + '<small>' + st.sub + '</small></span>' +
+      '<span class="ss">' + '★'.repeat(n) + '<span style="color:#E5DCCB">' + '★'.repeat(3 - n) + '</span></span>';
+    b.addEventListener('click', function () {
+      sfx.ensure();
+      if (!open) { tts.say('まえの だんを クリアすると ひらくよ'); return; }
+      startStage(i);
+    });
+    g.appendChild(b);
+  });
+}
+
+var quiz = null;
+
+function makeQuestions(st) {
+  var out = [], keys = {}, tries = 0;
+  while (out.length < PER_STAGE && tries < 200) {
+    tries++;
+    var q = st.gen();
+    q.key = q.kind === 'mul' ? q.n + 'x' + q.k : q.total + '/' + q.d;
+    if (keys[q.key]) continue;
+    keys[q.key] = 1;
+    q.ans = q.kind === 'mul' ? q.n * q.k : q.q;
+    q.fruit = pickOne(FRUITS);
+    out.push(q);
+  }
+  return out;
+}
+
+/* こたえの えらびかた：まちがえやすい かず（となりの くく など）を 2つ */
+function choicesFor(q) {
+  var a = q.ans, cand;
+  if (q.kind === 'mul') cand = shuffle([q.n * (q.k + 1), q.n * (q.k - 1), (q.n + 1) * q.k, (q.n - 1) * q.k]).concat([a + 1, a + 2, a - 1]);
+  else cand = shuffle([q.q + 1, q.q - 1, q.d]).concat([q.q + 2, q.q + 3]);
+  var w = [];
+  cand.forEach(function (x) { if (x > 0 && x !== a && w.indexOf(x) < 0 && w.length < 2) w.push(x); });
+  return shuffle([a].concat(w));
+}
+
+function startStage(i) {
+  var st = STAGES[i];
+  quiz = { stage: i, st: st, qs: makeQuestions(st), idx: 0, first: 0, missed: false, busy: false };
+  showQuestion();
+}
+
+function fruitSize(total) { return total <= 12 ? 34 : (total <= 30 ? 26 : (total <= 54 ? 21 : 18)); }
+function frCols(n) { return { 1: 1, 2: 2, 3: 3, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 3 }[n] || 3; }
+
+/* かけざん：k まいの おさら（どうぶつが もつ）に n こずつ */
+function platesMul(q, hidden) {
+  var fs = fruitSize(q.n * q.k), h = '<div class="plates" style="--fs:' + fs + 'px">';
+  for (var i = 0; i < q.k; i++) {
+    h += '<div class="plate" data-i="' + i + '">' + animalHTML(ANIMALS[i % ANIMALS.length]) +
+      '<div class="fr" style="--cols:' + frCols(q.n) + '">';
+    for (var j = 0; j < q.n; j++) h += '<span' + (hidden ? ' class="hide"' : '') + '>' + q.fruit[0] + '</span>';
+    h += '</div></div>';
+  }
+  return h + '</div>';
+}
+/* わりざん：ぜんぶの くだもの（やま）と、からの おさらを もった d ひき */
+function pileAndPlates(q, inCele) {
+  var fs = fruitSize(q.total), h = '';
+  if (!inCele) {
+    h += '<div class="pile" style="--fs:' + fs + 'px;--pcols:' + Math.min(q.total, q.total > 40 ? 9 : 6) + '">';
+    for (var i = 0; i < q.total; i++) h += '<span>' + q.fruit[0] + '</span>';
+    h += '</div>';
+  }
+  h += '<div class="plates" style="--fs:' + fs + 'px">';
+  for (var j = 0; j < q.d; j++) {
+    h += '<div class="plate" data-i="' + j + '">' + animalHTML(ANIMALS[j % ANIMALS.length]) + '<div class="fr" style="--cols:' + frCols(q.q) + '"></div></div>';
+  }
+  return h + '</div>';
+}
+
+function questionText(q) {
+  var f = q.fruit;
+  if (q.kind === 'mul') {
+    return {
+      disp: f[1] + 'が ' + q.n + 'こずつ のった おさらが ' + q.k + 'まい。ぜんぶで なんこ？',
+      say: f[1] + 'が ' + koYomi(q.n) + 'ずつ のった おさらが ' + yomi(q.k) + 'まい。ぜんぶで なんこ？',
+      expr: q.n + ' × ' + q.k + ' ＝ ？',
+      exprSay: yomi(q.n) + ' かける ' + yomi(q.k) + ' は いくつ？'
+    };
+  }
+  return {
+    disp: f[1] + 'が ' + q.total + 'こ。' + hikiDisp(q.d) + 'で おなじ かずずつ わけると、1ぴき なんこ？',
+    say: f[1] + 'が ' + koYomi(q.total) + '。' + hikiYomi(q.d) + 'で おなじ かずずつ わけると、いっぴき なんこ？',
+    expr: q.total + ' ÷ ' + q.d + ' ＝ ？',
+    exprSay: yomi(q.total) + ' わる ' + yomi(q.d) + ' は いくつ？'
+  };
+}
+
+function showQuestion() {
+  var q = quiz.qs[quiz.idx], t = questionText(q);
+  quiz.missed = false; quiz.busy = false;
+  $('q-title').textContent = quiz.st.icon + ' ' + quiz.st.name;
+  $('q-prog').textContent = (quiz.idx + 1) + ' / ' + quiz.qs.length;
+  var ex = $('q-expr');
+  ex.textContent = t.expr;
+  ex.className = 'q-expr' + (q.story ? ' small' : '');
+  $('q-text').textContent = t.disp;
+  $('q-pic').innerHTML = q.kind === 'mul' ? platesMul(q, false) : pileAndPlates(q, false);
+  $('q-help').textContent = q.story ? (q.kind === 'mul' ? 'おなじ かずずつ ある ときは かけざんで かぞえられるよ' : 'みんなに 1こずつ じゅんばんに くばって みよう') : '';
+  var box = $('q-choices');
+  box.innerHTML = '';
+  choicesFor(q).forEach(function (v) {
+    var b = document.createElement('button');
+    b.className = 'ansbtn';
+    b.textContent = v;
+    b.dataset.v = v;
+    b.addEventListener('click', function () { answer(v, b); });
+    box.appendChild(b);
+  });
+  show('scr-quiz');
+  tts.say(q.story ? t.say : t.exprSay + ' ' + t.say);
+}
+
+function answer(v, btn) {
+  if (!quiz || quiz.busy) return;
+  var q = quiz.qs[quiz.idx];
+  sfx.ensure();
+  if (v === q.ans) {
+    quiz.busy = true;
+    if (!quiz.missed) quiz.first++;
+    btn.classList.add('ok');
+    sfx.numDone();
+    tts.say('せいかい！ こたえの ' + yomi(q.ans) + 'を かいて みよう');
+    setTimeout(function () {
+      if (!quiz) return;
+      openTrace(q.ans, { say: 'こたえの ' + yomi(q.ans) + '！ みどりの まるから なぞってね', onDone: quizCelebrate });
+    }, 1100);
+    return;
+  }
+  quiz.missed = true;
+  btn.classList.add('ng', 'shake');
+  btn.disabled = true;
+  sfx.tone(330, 262, 0.3, 0, 'sine', 0.16);
+  quiz.busy = true;
+  (q.kind === 'mul' ? helpMul(q) : helpDiv(q)).then(function () { if (quiz) quiz.busy = false; });
+}
+
+/* まちがえた とき：おさらを ひとつずつ 光らせて「2、4、6」と かぞえる */
+async function helpMul(q) {
+  var help = $('q-help');
+  help.textContent = 'いっしょに かぞえて みよう';
+  tts.say('おしい！ いっしょに かぞえて みよう');
+  await sleep(1400);
+  var plates = $('q-pic').querySelectorAll('.plate'), tot = 0;
+  for (var i = 0; i < plates.length; i++) {
+    tot += q.n;
+    plates[i].classList.add('hl');
+    var tag = document.createElement('b');
+    tag.className = 'tot'; tag.textContent = tot;
+    plates[i].appendChild(tag);
+    sfx.pop(i);
+    tts.say(yomi(tot), { rate: 1.05 });
+    await sleep(850);
+  }
+  help.textContent = q.n + 'こずつ ' + q.k + 'さらで ' + q.ans + 'こ。こたえを えらんでね';
+}
+/* まちがえた とき：1こずつ じゅんばんに くばって みせる */
+async function helpDiv(q) {
+  var help = $('q-help');
+  help.textContent = 'じゅんばんに くばって みよう';
+  tts.say('おしい！ じゅんばんに くばって みよう');
+  await sleep(1400);
+  var pile = $('q-pic').querySelectorAll('.pile span'), frs = $('q-pic').querySelectorAll('.plate .fr');
+  var ms = q.total <= 20 ? 330 : 140;
+  for (var i = 0; i < q.total; i++) {
+    if (pile[q.total - 1 - i]) pile[q.total - 1 - i].classList.add('gone');
+    var sp = document.createElement('span'); sp.textContent = q.fruit[0];
+    frs[i % q.d].appendChild(sp);
+    sfx.pop(i);
+    if ((i + 1) % q.d === 0) tts.say(yomi((i + 1) / q.d), { rate: 1.1 });
+    await sleep(ms);
+  }
+  help.textContent = '1ぴき ' + q.q + 'こ ずつ に なったよ。こたえを えらんでね';
+}
+
+function praiseMode(isQuiz, last) {
+  ['btn-again', 'btn-next', 'btn-home'].forEach(function (id) { $(id).classList.toggle('hidden', isQuiz); });
+  $('btn-qnext').classList.toggle('hidden', !isQuiz || last === 'result');
+  $('btn-qhome').classList.toggle('hidden', !isQuiz);
+  $('btn-qagain').classList.toggle('hidden', !isQuiz || last !== 'result');
+  $('btn-qnext').textContent = last === 'last' ? 'けっかを みる' : 'つぎの もんだい';
+}
+
+/* こたえを なぞれたら：どうぶつと くだものが でて きて かぞえる */
+function quizCelebrate() {
+  if (!quiz || celebrating) return;
+  celebrating = true;
+  rafOn = false;
+  var q = quiz.qs[quiz.idx], last = quiz.idx === quiz.qs.length - 1;
+  var stage = $('cele-stage'), countEl = $('cele-count');
+  stage.classList.remove('party');
+  stage.innerHTML = q.kind === 'mul' ? platesMul(q, true) : pileAndPlates(q, true);
+  countEl.innerHTML = '&nbsp;';
+  $('praise').classList.add('hidden');
+  praiseMode(true, last ? 'last' : '');
+  show('scr-cele');
+  fitPlates(stage);
+  (async function () {
+    await sleep(400);
+    var frs, i, j, c = 0;
+    if (q.kind === 'mul') {
+      var plates = stage.querySelectorAll('.plate');
+      var ms = q.ans <= 12 ? 260 : (q.ans <= 30 ? 150 : 90);
+      for (i = 0; i < q.k; i++) {
+        var sp = plates[i].querySelectorAll('.fr span');
+        for (j = 0; j < q.n; j++) {
+          c++;
+          sp[j].classList.remove('hide');
+          sfx.pop(c);
+          countEl.textContent = c;
+          await sleep(ms);
+        }
+        plates[i].classList.add('hl');
+        sfx.group();
+        tts.say(yomi(c), { rate: 1.05 });
+        await sleep(450);
+      }
+    } else {
+      frs = stage.querySelectorAll('.plate .fr');
+      var ms2 = q.total <= 20 ? 280 : 120;
+      for (i = 0; i < q.total; i++) {
+        var f = document.createElement('span'); f.textContent = q.fruit[0];
+        frs[i % q.d].appendChild(f);
+        sfx.pop(i);
+        if ((i + 1) % q.d === 0) {
+          countEl.textContent = '1ぴき ' + ((i + 1) / q.d) + 'こ';
+          tts.say(yomi((i + 1) / q.d), { rate: 1.1 });
+        }
+        await sleep(ms2);
+      }
+      stage.querySelectorAll('.plate').forEach(function (p) { p.classList.add('hl'); });
+    }
+    await sleep(350);
+    stage.classList.add('party');
+    sfx.fanfare();
+    confettiBurst();
+    var msg = pickOne(['すごい！', 'てんさい！', 'じょうずだね！', 'やったね！']);
+    var eq = q.kind === 'mul' ? q.n + ' × ' + q.k + ' ＝ ' + q.ans : q.total + ' ÷ ' + q.d + ' ＝ ' + q.q;
+    var eqSay = q.kind === 'mul' ? yomi(q.n) + ' かける ' + yomi(q.k) + ' は ' + yomi(q.ans) : yomi(q.total) + ' わる ' + yomi(q.d) + ' は ' + yomi(q.q);
+    $('praise-name').textContent = nameDisp();
+    $('praise-msg').textContent = msg + ' ' + eq;
+    $('praise').classList.remove('hidden');
+    tts.say(nameYomi() + '、' + msg + ' ' + eqSay + '！', { rate: 0.95 });
+    celebrating = false;
+  })();
+}
+
+/* おいわいの おさらが 画面に おさまるまで 小さく する（9×9＝81 など） */
+function fitPlates(stage) {
+  var box = stage.querySelector('.plates');
+  if (!box) return;
+  var fs = parseFloat(box.style.getPropertyValue('--fs')) || 26, ah = 44;
+  for (var i = 0; i < 14; i++) {
+    if (box.scrollHeight <= stage.clientHeight - 16 && box.scrollWidth <= stage.clientWidth - 8) break;
+    fs = Math.max(11, fs - 2); ah = Math.max(22, ah - 3);
+    box.style.setProperty('--fs', fs + 'px');
+    box.style.setProperty('--ah', ah + 'px');
+    box.style.gap = Math.max(4, 8 - i) + 'px';
+  }
+}
+
+function quizResult() {
+  var st = quiz.st, rec = mulRec();
+  var c = quiz.first, n = c >= 5 ? 3 : (c >= 4 ? 2 : (c >= 3 ? 1 : 0));
+  var wasOpen = quiz.stage + 1 < STAGES.length ? stageOpen(quiz.stage + 1) : true;
+  if (n > (rec.stars[st.id] || 0)) rec.stars[st.id] = n;
+  store('suuji.mul', JSON.stringify(rec));
+  var nowOpen = quiz.stage + 1 < STAGES.length ? stageOpen(quiz.stage + 1) : true;
+  buildMulMenu();
+  var stage = $('cele-stage');
+  stage.classList.remove('party');
+  stage.innerHTML = '<div class="res-stars">' + '★'.repeat(n) + '<span class="off">' + '★'.repeat(3 - n) + '</span></div>';
+  $('cele-count').textContent = c + ' / ' + quiz.qs.length;
+  var opened = !wasOpen && nowOpen;
+  var msg = n >= 1 ? 'いっかいめで ' + c + 'もん せいかい！' : 'よく がんばったね！ もういちど やって みよう';
+  if (opened) msg += ' つぎの だんが ひらいたよ！';
+  $('praise-name').textContent = nameDisp();
+  $('praise-msg').textContent = msg;
+  praiseMode(true, 'result');
+  $('praise').classList.remove('hidden');
+  if (n > 0) { sfx.fanfare(); confettiBurst(); }
+  tts.say(nameYomi() + '、' + msg.replace(/(\d+)もん/, function (_, d) { return yomi(+d) + 'もん'; }), { rate: 0.95 });
+}
+
+$('btn-qnext').addEventListener('click', function () {
+  if (!quiz) return;
+  if (quiz.idx >= quiz.qs.length - 1) { quizResult(); return; }
+  quiz.idx++;
+  showQuestion();
+});
+$('btn-qagain').addEventListener('click', function () { if (quiz) startStage(quiz.stage); });
+$('btn-qhome').addEventListener('click', function () { quiz = null; rafOn = false; buildMenu(); show('scr-menu'); });
+$('q-back').addEventListener('click', function () { quiz = null; show('scr-menu'); });
+
 /* ボタンたち */
-$('btn-back').addEventListener('click', function () { rafOn = false; show('scr-menu'); });
-$('btn-retry').addEventListener('click', function () { if (tr.model) openTrace(tr.model.n); });
+$('btn-back').addEventListener('click', function () { rafOn = false; quiz = null; show('scr-menu'); });
+$('btn-retry').addEventListener('click', function () { if (tr.model) openTrace(tr.model.n, tr.opts); });
 $('btn-again').addEventListener('click', function () { if (tr.model) openTrace(tr.model.n); });
 $('btn-next').addEventListener('click', function () {
   var n = tr.model ? tr.model.n : 0;
@@ -844,12 +1295,15 @@ syncSoundBtn();
 $('btn-name').addEventListener('click', function () {
   $('in-name').value = store('suuji.name.disp') || '椿來';
   $('in-yomi').value = store('suuji.name.yomi') || 'つばき';
+  $('in-mulall').checked = store('suuji.mul.all') === '1';
   $('dlg-name').classList.remove('hidden');
 });
 $('btn-name-save').addEventListener('click', function () {
   var d = $('in-name').value.trim(), y = $('in-yomi').value.trim();
   if (d) store('suuji.name.disp', d);
   if (y) store('suuji.name.yomi', y);
+  store('suuji.mul.all', $('in-mulall').checked ? '1' : '0');
+  buildMulMenu();
   $('dlg-name').classList.add('hidden');
   tts.say(nameYomi() + '、よろしくね！');
 });
@@ -871,6 +1325,10 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 /* 自動テスト・デバッグ用フック（アプリの動作には使わない） */
 window.__nz = {
   tr: tr,
+  quiz: function () { return quiz; },
+  startStage: function (i) { startStage(i); },
+  stages: STAGES,
+  hikiYomi: hikiYomi, koYomi: koYomi, hikiDisp: hikiDisp,
   buildNumber: buildNumber,
   countPlan: countPlan,
   yomi: yomi,

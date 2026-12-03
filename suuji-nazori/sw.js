@@ -1,5 +1,5 @@
 /* すうじとなかまたち＋ひらがなたつじん Service Worker（cache-first・一度ひらけばオフラインで動く） */
-var CACHE = 'suuji-v3';
+var CACHE = 'suuji-v4';
 var ASSETS = [
   './',
   'index.html',
@@ -37,7 +37,8 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+        // 自分（suuji-）の古い版だけ消す。同じサイトの まなびのもり（manabi-）の保存は残す
+        return Promise.all(keys.filter(function (k) { return k.indexOf('suuji-') === 0 && k !== CACHE; })
           .map(function (k) { return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
